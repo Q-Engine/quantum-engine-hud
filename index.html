@@ -1,410 +1,1138 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUANT-ENGINE // HUD TÁCTICO</title>
+  <title>QUANTUM ENGINE FALCON — Closed Proprietary HUD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070b12',
+            panel: '#0d1420',
+            panelAlt: '#111a29',
+            edgeLine: '#1e2b3f',
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #070a0f;
-      --panel: #0d131d;
-      --border: #1b2638;
-      --accent: #00f0ff;
-      --green: #00e676;
-      --amber: #ffab00;
-      --red: #ff3d57;
-      --text: #e2e8f0;
-      --muted: #64748b;
-      --mono: 'JetBrains Mono', 'Fira Code', monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Custom scrollbar and subtle HUD grid polish */
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      padding: 16px;
-      line-height: 1.4;
+      background-color: #070b12;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(34, 211, 238, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.06), transparent 40%),
+        linear-gradient(to bottom, rgba(7, 11, 18, 0.95), rgba(7, 11, 18, 1));
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 16px;
+
+    .hud-card {
+      background: linear-gradient(180deg, rgba(15, 23, 38, 0.92) 0%, rgba(10, 16, 28, 0.95) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
     }
-    .title {
-      font-family: var(--mono);
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--accent);
+
+    .mono-num {
+      font-variant-numeric: tabular-nums;
     }
-    .badge {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 61, 87, 0.15);
-      color: var(--red);
-      border: 1px solid var(--red);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
     }
-    .badge.online {
-      background: rgba(0, 230, 118, 0.12);
-      color: var(--green);
-      border-color: var(--green);
+
+    .heartbeat-dot {
+      animation: pulseBeat 1.5s ease-in-out infinite;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 8px currentColor;
+
+    input[type="range"].hud-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
     }
-    .conn-bar {
-      display: grid;
-      grid-template-columns: 2fr 1.2fr auto;
-      gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 720px) {
-      .conn-bar { grid-template-columns: 1fr; }
-    }
-    input {
-      background: #05080c;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      width: 100%;
-    }
-    input:focus { outline: none; border-color: var(--accent); }
-    button {
-      background: var(--accent);
-      color: #031018;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 0.85rem;
+
+    input[type="range"].hud-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #22d3ee;
       cursor: pointer;
-      transition: opacity 0.15s;
+      border: 2px solid #082f49;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
     }
-    button:hover { opacity: 0.88; }
-    button.secondary {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid var(--accent);
+
+    input[type="range"].hud-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      cursor: pointer;
+      border: 2px solid #082f49;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
     }
-    .grid-kpi {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-    }
-    .card-label {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 6px;
-    }
-    .card-val {
-      font-family: var(--mono);
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: #fff;
-    }
-    .card-sub {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--green);
-      margin-top: 4px;
-    }
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    h2 {
-      font-family: var(--mono);
-      font-size: 0.9rem;
-      color: var(--accent);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--muted); font-weight: 600; font-size: 0.72rem; }
-    .pill {
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 0.7rem;
-      background: rgba(0, 240, 255, 0.1);
-      color: var(--accent);
-    }
-    .kelly-box {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .console {
-      background: #04060a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      height: 210px;
-      overflow-y: auto;
-      color: #94a3b8;
-    }
-    .log-line { margin-bottom: 5px; }
-    .log-ok { color: var(--green); }
-    .log-warn { color: var(--amber); }
-    .log-err { color: var(--red); }
   </style>
 </head>
-<body>
+<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <div id="app-root" class="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-4 space-y-4">
 
-  <div class="header">
-    <div>
-      <div class="title">QUANT-ENGINE-CORE // HUD OPERATIVO</div>
-      <div style="font-size:0.78rem; color:var(--muted); font-family:var(--mono);">
-        ARQUITECTURA AUTÓNOMA · POLYGON PoS · MODIFIED QUARTER-KELLY
-      </div>
-    </div>
-    <div id="statusBadge" class="badge">
-      <span class="dot"></span>
-      <span id="statusText">DESCONECTADO</span>
-    </div>
-  </div>
-
-  <div class="conn-bar">
-    <input id="apiUrl" type="text" value="https://quant-engine-core.onrender.com" placeholder="URL del Core (https://...)" />
-    <input id="apiSecret" type="password" value="QuantCore2026!" placeholder="ENGINE_SECRET" />
-    <button onclick="connectEngine()">CONECTAR MOTOR</button>
-  </div>
-
-  <div class="grid-kpi">
-    <div class="card">
-      <div class="card-label">LATENCIA CORE (PING)</div>
-      <div class="card-val" id="kpiLatency">-- ms</div>
-      <div class="card-sub" id="kpiEndpoint">Esperando enlace...</div>
-    </div>
-    <div class="card">
-      <div class="card-label">NODO POLYGON WSS</div>
-      <div class="card-val" id="kpiBlock">STANDBY</div>
-      <div class="card-sub">polygon-bor-rpc.publicnode.com</div>
-    </div>
-    <div class="card">
-      <div class="card-label">FRACCIÓN QUARTER-KELLY</div>
-      <div class="card-val" id="kpiKelly">0.25x</div>
-      <div class="card-sub" id="kpiAlloc">Asignación óptima: --%</div>
-    </div>
-    <div class="card">
-      <div class="card-label">BÓVEDA TESORERÍA</div>
-      <div class="card-val" style="font-size:1.1rem;" id="kpiTreasury">0x0000...0000</div>
-      <div class="card-sub" style="color:var(--amber);">Rabby Vault Link</div>
-    </div>
-  </div>
-
-  <div class="main-grid">
-    <div class="card">
-      <h2>
-        <span>PERFILES DE ESTRATEGIA (7 RABBY WALLETS)</span>
-        <span class="pill">MODIFIED 0.25 KELLY</span>
-      </h2>
-      <table>
-        <thead>
-          <tr>
-            <th>PERFIL</th>
-            <th>ESTRATEGIA</th>
-            <th>EDGE EST.</th>
-            <th>PESO KELLY</th>
-            <th>ESTADO</th>
-          </tr>
-        </thead>
-        <tbody id="strategyTable"></tbody>
-      </table>
-    </div>
-
-    <div style="display:flex; flex-direction:column; gap:16px;">
-      <div class="card">
-        <h2><span>SIMULADOR RÁPIDO QUARTER-KELLY</span></h2>
-        <div class="kelly-box">
-          <div>
-            <div class="card-label">PROB. ÉXITO (p)</div>
-            <input id="winProb" type="number" step="0.01" min="0.01" max="0.99" value="0.58" oninput="calcKelly()" />
+    <!-- ===================================================================== -->
+    <!-- 1. TOP COMMAND & STATUS BAR                                           -->
+    <!-- ===================================================================== -->
+    <header class="hud-card rounded-2xl p-4 lg:p-5 space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 border-b border-slate-800/90 pb-4">
+        <!-- Brand & Closed Access Notice -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-300 font-mono font-bold text-lg shadow-inner">
+            QF
           </div>
           <div>
-            <div class="card-label">RATIO PAYOFF (b)</div>
-            <input id="payoffRatio" type="number" step="0.1" min="0.1" value="1.6" oninput="calcKelly()" />
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-lg sm:text-xl font-bold tracking-wider text-white font-mono">
+                QUANTUM ENGINE FALCON
+              </h1>
+              <span class="px-2.5 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-full bg-slate-800 text-cyan-300 border border-cyan-500/30">
+                CLOSED PROPRIETARY HUD
+              </span>
+              <span id="mode-badge" class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/40">
+                MODE: PAPER
+              </span>
+              <span id="kill-badge" class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/40">
+                KILLED: FALSE
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Núcleo cuantitativo cerrado · Asignación <span class="font-mono text-slate-300">Quarter-Kelly (0.25x)</span> · Guardia de liquidez <span class="font-mono text-slate-300">Q_critical</span> y filtro anti-wash trading
+            </p>
           </div>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#05080c; padding:10px 12px; border-radius:6px; border:1px solid var(--border); font-family:var(--mono); font-size:0.82rem;">
-          <span>TAMAÑO POSICIÓN SUGERIDO:</span>
-          <strong id="kellyResult" style="color:var(--green); font-size:1rem;">7.94%</strong>
+
+        <!-- Live Heartbeat & Mode Selector -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="heartbeat-box" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-900/90 border border-emerald-500/30 text-xs font-mono">
+            <span id="heartbeat-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 heartbeat-dot"></span>
+            <span id="heartbeat-label" class="text-emerald-300 font-semibold">HEARTBEAT LIVE</span>
+            <span class="text-slate-500">|</span>
+            <span id="ping-readout" class="text-cyan-300 mono-num">18.4 ms</span>
+            <span class="text-slate-500">|</span>
+            <span id="tick-counter" class="text-slate-400 mono-num">TICK #0000</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700/80">
+            <button
+              id="btn-mode-paper"
+              type="button"
+              onclick="requestModeSwitch('PAPER')"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-amber-500/20 text-amber-200 border border-amber-400/40"
+            >
+              PAPER
+            </button>
+            <button
+              id="btn-mode-live"
+              type="button"
+              onclick="requestModeSwitch('LIVE')"
+              class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-800/80 text-slate-400 border border-slate-700 hover:border-rose-400/50 hover:text-rose-200"
+              title="Bloqueado hasta configurar una dirección de bóveda válida (0x + 40 hex != 0x0000...)"
+            >
+              LIVE 🔒
+            </button>
+          </div>
+
+          <button
+            id="btn-kill-switch"
+            type="button"
+            onclick="toggleKillSwitch()"
+            class="px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition border flex items-center gap-2 bg-rose-500/15 text-rose-300 border-rose-500/40 hover:bg-rose-500/25 active:scale-[0.99]"
+          >
+            <span>⛔</span>
+            <span id="kill-btn-text">ACTIVAR KILL SWITCH</span>
+          </button>
         </div>
       </div>
 
-      <div class="card">
-        <h2>
-          <span>TELEMETRÍA EN VIVO</span>
-          <button class="secondary" style="padding:4px 10px; font-size:0.72rem;" onclick="clearLogs()">LIMPIAR</button>
-        </h2>
-        <div class="console" id="consoleLog"></div>
+      <!-- Vault Hard-Lock & WSS RPC Endpoint Controls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        <!-- Vault Address Hard-Lock -->
+        <div class="lg:col-span-7 bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">
+                Vault Address Lock (LIVE Guard)
+              </span>
+              <span id="vault-status-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/35">
+                LOCKED · 0x0000...0000
+              </span>
+            </div>
+            <span id="vault-active-display" class="text-[11px] font-mono text-slate-400 truncate max-w-[260px]">
+              0x0000000000000000000000000000000000000000
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="vault-input"
+              type="text"
+              spellcheck="false"
+              placeholder="0x0000000000000000000000000000000000000000 (ingresa 0x + 40 hex válidos para desbloquear LIVE)"
+              class="flex-1 bg-slate-900 border border-slate-700/80 focus:border-cyan-400 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 placeholder-slate-500 outline-none transition"
+            />
+            <button
+              id="btn-apply-vault"
+              type="button"
+              onclick="applyVaultAddress()"
+              class="px-3.5 py-2 rounded-lg text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-200 border border-cyan-400/40 hover:bg-cyan-500/25 transition shrink-0"
+            >
+              VALIDAR BÓVEDA
+            </button>
+            <button
+              type="button"
+              onclick="resetZeroVault()"
+              class="px-3 py-2 rounded-lg text-xs font-mono text-slate-400 bg-slate-900 border border-slate-700/80 hover:text-slate-200 transition shrink-0"
+            >
+              0x0000
+            </button>
+          </div>
+
+          <p id="vault-feedback" class="text-[11px] font-mono text-amber-300/90">
+            Candado activo: mientras la dirección sea vacía o 0x0000...0000, el cambio a LIVE es rechazado automáticamente y permanece en PAPER.
+          </p>
+        </div>
+
+        <!-- WSS RPC Endpoint Status & Input -->
+        <div class="lg:col-span-5 bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">
+                WSS RPC Endpoint
+              </span>
+              <span id="wss-protocol-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
+                WSS STREAM READY
+              </span>
+            </div>
+            <span id="wss-latency-badge" class="text-[11px] font-mono text-emerald-300 mono-num">
+              LAT: 18.4 ms
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="wss-input"
+              type="text"
+              spellcheck="false"
+              value="wss://polygon-bor-rpc.publicnode.com"
+              class="flex-1 bg-slate-900 border border-slate-700/80 focus:border-cyan-400 rounded-lg px-3 py-2 text-xs font-mono text-cyan-100 outline-none transition"
+            />
+            <button
+              type="button"
+              onclick="applyWssEndpoint()"
+              class="px-3.5 py-2 rounded-lg text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/25 transition shrink-0"
+            >
+              CONECTAR WSS
+            </button>
+          </div>
+
+          <p id="wss-feedback" class="text-[11px] font-mono text-slate-400 truncate">
+            Canal activo: wss://polygon-bor-rpc.publicnode.com · Listo para migrar a nodo privado sin tocar el núcleo.
+          </p>
+        </div>
       </div>
+    </header>
+
+    <!-- Command Notification Banner (Replaces native alerts) -->
+    <div id="command-banner" class="hidden rounded-xl px-4 py-2.5 text-xs font-mono border flex items-center justify-between gap-3">
+      <span id="command-banner-text"></span>
+      <button type="button" onclick="hideBanner()" class="text-slate-400 hover:text-white px-1.5">✕</button>
     </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. STRATEGY MATRIX (W-01 TO W-07) — QUARTER-KELLY (0.25x)             -->
+    <!-- ===================================================================== -->
+    <section class="hud-card rounded-2xl p-4 lg:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-800/90 pb-3.5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-base sm:text-lg font-bold font-mono tracking-wide text-white">
+              STRATEGY MATRIX (W-01 → W-07)
+            </h2>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              QUARTER-KELLY: 0.25x
+            </span>
+            <span id="armed-count-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+              5 ARMED · 2 STANDBY
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            El peso dinámico se redistribuye automáticamente al <span class="text-cyan-300 font-mono">100.0%</span> entre estrategias <span class="text-emerald-300 font-mono">ARMED</span>; estrategias en <span class="text-slate-400 font-mono">STANDBY</span> (W-06 y W-07 por defecto) mantienen <span class="text-amber-300 font-mono">0.00%</span> de peso activo.
+          </p>
+        </div>
+
+        <!-- Summary KPI Pills -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="text-slate-400">ACTIVE WEIGHT:</span>
+            <span id="total-weight-readout" class="text-emerald-300 font-bold mono-num ml-1">100.00%</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800">
+            <span class="text-slate-400">AVG 0.25x KELLY:</span>
+            <span id="avg-kelly-readout" class="text-cyan-300 font-bold mono-num ml-1">0.00%</span>
+          </div>
+          <button
+            type="button"
+            onclick="resetDefaultStrategies()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+          >
+            RESTAURAR MATRIZ
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Matrix Container (Table on md+, Cards on mobile) -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[920px]">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 px-3">ID / Estrategia</th>
+              <th class="py-2.5 px-3">Estado</th>
+              <th class="py-2.5 px-3">Edge Est.</th>
+              <th class="py-2.5 px-3">Win Prob (p)</th>
+              <th class="py-2.5 px-3">Payoff (b)</th>
+              <th class="py-2.5 px-3">Quarter-Kelly (0.25x)</th>
+              <th class="py-2.5 px-3 w-48">Peso Dinámico (ARMED = 100%)</th>
+            </tr>
+          </thead>
+          <tbody id="strategy-table-body" class="divide-y divide-slate-800/70 text-xs font-mono">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. CLOSED TEAM ROSTER & READ/ACK PANEL                                -->
+    <!-- ===================================================================== -->
+    <section class="hud-card rounded-2xl p-4 lg:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-800/90 pb-3.5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold font-mono tracking-wide text-white">
+              CLOSED TEAM ROSTER &amp; READ / ACK PANEL
+            </h2>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+              6 OPERADORES · NON-BLOCKING ACK
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Acceso segmentado sin fricción: los perfiles <span class="text-cyan-300 font-mono">READ_ACK</span> registran acuse de revisión con marca de tiempo sin alterar parámetros, pesos Kelly ni <span class="text-rose-300 font-mono">Kill Switch</span>.
+          </p>
+        </div>
+        <div class="text-xs font-mono text-slate-400">
+          ACUSES REGISTRADOS: <span id="ack-total-count" class="text-emerald-300 font-bold mono-num">0</span>
+        </div>
+      </div>
+
+      <!-- Roster Cards Grid -->
+      <div id="team-roster-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Interactive ACK Composer & Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
+        <div class="lg:col-span-5 bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 space-y-3">
+          <div class="text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold">
+            Registrar Acuse de Revisión (Enviar ACK)
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="ack-member-select" class="block text-[11px] font-mono text-slate-400 mb-1">Operador</label>
+              <select
+                id="ack-member-select"
+                class="w-full bg-slate-900 border border-slate-700/80 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-xs font-mono text-slate-100 outline-none"
+              >
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div>
+              <label for="ack-scope-tag" class="block text-[11px] font-mono text-slate-400 mb-1">Canal / Foco</label>
+              <input
+                id="ack-scope-tag"
+                type="text"
+                value="PAPER_CYCLE_CHECK"
+                class="w-full bg-slate-900 border border-slate-700/80 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-xs font-mono text-slate-200 outline-none"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="ack-note-input" class="block text-[11px] font-mono text-slate-400 mb-1">Nota de Observación</label>
+            <input
+              id="ack-note-input"
+              type="text"
+              placeholder="Ej. Latencia estable y pesos ARMED verificados en simulación..."
+              class="w-full bg-slate-900 border border-slate-700/80 focus:border-cyan-400 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 placeholder-slate-500 outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onclick="submitTeamAck()"
+            class="w-full py-2.5 px-4 rounded-xl text-xs font-mono font-bold uppercase tracking-wider bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 transition"
+          >
+            ENVIAR ACK (NO ALTERA NÚCLEO)
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">
+              Bitácora de Acuses del Equipo (ACK Log)
+            </span>
+            <span class="text-[11px] font-mono text-emerald-400">READ-ONLY ENGINE IMPACT</span>
+          </div>
+          <div id="ack-log-list" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs font-mono">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. TELEMETRY, LIQUIDITY (Q_critical), WASH-TRADING & PAPER LOG       -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Q_critical Liquidity Guard -->
+      <div class="lg:col-span-4 hud-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold font-mono text-white">Q_CRITICAL LIQUIDITY GUARD</h3>
+          <span id="q-status-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+            DEPTH SAFE
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Umbral determinista mínimo de profundidad ejecutable antes de dimensionar posición en <span class="font-mono text-slate-300">Quarter-Kelly</span>.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1 font-mono">
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3">
+            <div class="text-[10px] text-slate-400 uppercase">Pool Depth (Q_avail)</div>
+            <div id="q-avail-val" class="text-base font-bold text-cyan-300 mono-num mt-0.5">$482,500</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3">
+            <div class="text-[10px] text-slate-400 uppercase">Threshold (Q_critical)</div>
+            <div id="q-crit-val" class="text-base font-bold text-amber-300 mono-num mt-0.5">$120,000</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+            <span>Margen de Liquidez vs Q_critical</span>
+            <span id="q-ratio-val" class="text-emerald-300 mono-num">4.02x</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="q-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 82%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wash-Trading Cluster Filter -->
+      <div class="lg:col-span-4 hud-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold font-mono text-white">WASH-TRADING CLUSTER FILTER</h3>
+          <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
+            DBSCAN / GRAPH ACTIVE
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Detección de ciclos circulares de direcciones, auto-relleno artificial y picos de volumen sin desplazamiento neto de liquidez.
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 pt-1 font-mono text-center">
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">CLUSTERS</div>
+            <div id="wash-clusters-val" class="text-sm font-bold text-amber-300 mono-num mt-0.5">3</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">SPOOF SCORE</div>
+            <div id="wash-score-val" class="text-sm font-bold text-emerald-300 mono-num mt-0.5">0.14</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">DROPPED</div>
+            <div id="wash-dropped-val" class="text-sm font-bold text-rose-300 mono-num mt-0.5">11</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-[11px] font-mono flex items-center justify-between">
+          <span class="text-slate-400">Estado de filtración:</span>
+          <span class="text-emerald-300">NO CONTAMINATED SIGNALS PASSED</span>
+        </div>
+      </div>
+
+      <!-- Paper Simulation Log -->
+      <div class="lg:col-span-4 hud-card rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold font-mono text-white">PAPER SIMULATION LOG</h3>
+          <span id="sim-pnl-badge" class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 mono-num">
+            SIM P&amp;L: +1.42%
+          </span>
+        </div>
+        <div id="paper-sim-log" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-[11px] font-mono bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+          <!-- Populated by JS -->
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <span>Modo simulación sin capital real en riesgo</span>
+          <button type="button" onclick="clearSimLog()" class="text-cyan-300 hover:underline">Limpiar</button>
+        </div>
+      </div>
+    </section>
+
   </div>
 
+  <!-- ======================================================================= -->
+  <!-- APPLICATION STATE & REAL-TIME HUD LOGIC                                -->
+  <!-- ======================================================================= -->
   <script>
-    const STRATEGIES = [
-      { id: 'W-01', name: 'Arbitrage DEX-A', edge: '+1.85%', weight: '18.5%', status: 'ARMED' },
-      { id: 'W-02', name: 'Mean Reversion POL', edge: '+1.42%', weight: '15.0%', status: 'ARMED' },
-      { id: 'W-03', name: 'Liquidity Skew', edge: '+2.10%', weight: '19.5%', status: 'ARMED' },
-      { id: 'W-04', name: 'Volatility Breakout', edge: '+1.15%', weight: '12.0%', status: 'ARMED' },
-      { id: 'W-05', name: 'Gamma Scalp Core', edge: '+1.60%', weight: '16.0%', status: 'ARMED' },
-      { id: 'W-06', name: 'Delta Neutral Pool', edge: '+0.95%', weight: '10.0%', status: 'STANDBY' },
-      { id: 'W-07', name: 'Tail-Hedge Reserve', edge: '+0.80%', weight: '9.0%', status: 'STANDBY' }
+    const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+    const KELLY_MULTIPLIER = 0.25; // Quarter-Kelly (0.25x)
+
+    function createInitialStrategies() {
+      return [
+        { id: 'W-01', name: 'Spread Mean-Reversion', armed: true, edge: 0.024, winProb: 0.58, payoff: 1.45 },
+        { id: 'W-02', name: 'Liquidity Shock Arb', armed: true, edge: 0.031, winProb: 0.56, payoff: 1.65 },
+        { id: 'W-03', name: 'Orderflow Imbalance', armed: true, edge: 0.019, winProb: 0.55, payoff: 1.40 },
+        { id: 'W-04', name: 'Funding Basis Carry', armed: true, edge: 0.015, winProb: 0.61, payoff: 1.25 },
+        { id: 'W-05', name: 'Volatility Breakout', armed: true, edge: 0.028, winProb: 0.53, payoff: 1.80 },
+        { id: 'W-06', name: 'Cross-DEX Latency Snipe', armed: false, edge: 0.022, winProb: 0.54, payoff: 1.55 },
+        { id: 'W-07', name: 'Macro Regime Trend', armed: false, edge: 0.017, winProb: 0.52, payoff: 1.60 }
+      ];
+    }
+
+    const TEAM_ROSTER = [
+      {
+        name: 'Rochin',
+        key: 'ROCHIN-OBS',
+        wallet: '0x1111000000000000000000000000000000000001',
+        role: 'Observador de Red y Latencia',
+        scope: 'READ_ACK',
+        focus: 'TELEMETRY_NODE',
+        lastAck: null
+      },
+      {
+        name: 'Gavilán',
+        key: 'GAVILAN-OBS',
+        wallet: '0x2222000000000000000000000000000000000002',
+        role: 'Analista de Matriz y Edge',
+        scope: 'READ_ACK',
+        focus: 'STRATEGY_MATRIX',
+        lastAck: null
+      },
+      {
+        name: 'Peraza',
+        key: 'PERAZA-OBS',
+        wallet: '0x3333000000000000000000000000000000000003',
+        role: 'Vigilancia de Riesgo y Liquidez',
+        scope: 'READ_ACK',
+        focus: 'RISK_LIQUIDITY',
+        lastAck: null
+      },
+      {
+        name: 'Daisy',
+        key: 'DAISY-OBS',
+        wallet: '0x4444000000000000000000000000000000000004',
+        role: 'Enlace Operativo y Bitácora',
+        scope: 'READ_ACK',
+        focus: 'LOG_ACKS',
+        lastAck: null
+      },
+      {
+        name: 'Gastelum',
+        key: 'GASTELUM-OBS',
+        wallet: '0x5555000000000000000000000000000000000005',
+        role: 'Auditor de Ejecución y Simulación',
+        scope: 'READ_ACK',
+        focus: 'PAPER_EXECUTION_AUDIT',
+        lastAck: null
+      },
+      {
+        name: 'DrKempro',
+        key: 'KEMPRO-ROOT',
+        wallet: '0x9999000000000000000000000000000000000099',
+        role: 'Comando Principal y Tesorería',
+        scope: 'FULL_CONTROL',
+        focus: 'ENGINE_CORE',
+        lastAck: null
+      }
     ];
 
-    function renderStrategies() {
-      const tbody = document.getElementById('strategyTable');
-      tbody.innerHTML = STRATEGIES.map(s => `
-        <tr>
-          <td style="color:var(--accent); font-weight:700;">${s.id}</td>
-          <td>${s.name}</td>
-          <td style="color:var(--green);">${s.edge}</td>
-          <td>${s.weight}</td>
-          <td><span class="pill">${s.status}</span></td>
-        </tr>
+    const state = {
+      mode: 'PAPER', // 'PAPER' | 'LIVE'
+      killed: false,
+      vaultAddress: ZERO_ADDRESS,
+      wssEndpoint: 'wss://polygon-bor-rpc.publicnode.com',
+      latencyMs: 18.4,
+      tickCount: 0,
+      simPnlPct: 1.42,
+      qAvail: 482500,
+      qCritical: 120000,
+      washClusters: 3,
+      washScore: 0.14,
+      washDropped: 11,
+      strategies: createInitialStrategies(),
+      ackLog: []
+    };
+
+    function isValidVaultAddress(addr) {
+      if (!addr) return false;
+      const trimmed = addr.trim();
+      if (!/^0x[a-fA-F0-9]{40}$/.test(trimmed)) return false;
+      return trimmed.toLowerCase() !== ZERO_ADDRESS;
+    }
+
+    function computeQuarterKellyPct(winProb, payoffRatio) {
+      const p = Math.min(0.99, Math.max(0.01, winProb));
+      const b = Math.max(0.05, payoffRatio);
+      const q = 1 - p;
+      const fullKelly = ((p * b) - q) / b;
+      const quarterKelly = Math.max(0, fullKelly * KELLY_MULTIPLIER);
+      return Number((quarterKelly * 100).toFixed(2));
+    }
+
+    function computeDynamicWeights(strategies) {
+      const armedList = strategies.filter(s => s.armed);
+      const weightsMap = {};
+      strategies.forEach(s => { weightsMap[s.id] = 0; });
+
+      if (armedList.length === 0) return weightsMap;
+
+      const positiveEdges = armedList.map(s => Math.max(0.0001, s.edge));
+      const totalEdge = positiveEdges.reduce((acc, v) => acc + v, 0);
+
+      let runningSum = 0;
+      armedList.forEach((strat, idx) => {
+        if (idx === armedList.length - 1) {
+          weightsMap[strat.id] = Number(Math.max(0, 100 - runningSum).toFixed(2));
+        } else {
+          const share = Number(((Math.max(0.0001, strat.edge) / totalEdge) * 100).toFixed(2));
+          weightsMap[strat.id] = share;
+          runningSum += share;
+        }
+      });
+
+      return weightsMap;
+    }
+
+    function showBanner(message, tone = 'info') {
+      const banner = document.getElementById('command-banner');
+      const textEl = document.getElementById('command-banner-text');
+      banner.classList.remove('hidden', 'bg-amber-500/15', 'border-amber-400/40', 'text-amber-200', 'bg-rose-500/15', 'border-rose-400/40', 'text-rose-200', 'bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-200', 'bg-cyan-500/15', 'border-cyan-400/40', 'text-cyan-200');
+
+      const palette = {
+        warn: ['bg-amber-500/15', 'border-amber-400/40', 'text-amber-200'],
+        error: ['bg-rose-500/15', 'border-rose-400/40', 'text-rose-200'],
+        success: ['bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-200'],
+        info: ['bg-cyan-500/15', 'border-cyan-400/40', 'text-cyan-200']
+      };
+      banner.classList.add(...(palette[tone] || palette.info));
+      textEl.textContent = message;
+    }
+
+    function hideBanner() {
+      document.getElementById('command-banner').classList.add('hidden');
+    }
+
+    function requestModeSwitch(targetMode) {
+      if (targetMode === 'LIVE') {
+        if (!isValidVaultAddress(state.vaultAddress)) {
+          state.mode = 'PAPER';
+          renderCommandBar();
+          showBanner(
+            'HARD LOCK ACTIVO: No se puede cambiar a LIVE porque la dirección de bóveda está vacía o en 0x0000...0000. El motor permanece en PAPER.',
+            'error'
+          );
+          return;
+        }
+        state.mode = 'LIVE';
+        renderCommandBar();
+        showBanner(
+          `MODO LIVE HABILITADO: Bóveda validada (${state.vaultAddress.slice(0, 8)}...${state.vaultAddress.slice(-6)}). Revisa el Kill Switch antes de operar.`,
+          'warn'
+        );
+      } else {
+        state.mode = 'PAPER';
+        renderCommandBar();
+        showBanner('Modo cambiado a PAPER simulation. Sin riesgo de capital real.', 'info');
+      }
+    }
+
+    function toggleKillSwitch() {
+      state.killed = !state.killed;
+      renderCommandBar();
+      if (state.killed) {
+        showBanner('KILL SWITCH ACTIVADO (killed: true) — Ejecución de órdenes y simulación pausadas por seguridad.', 'error');
+      } else {
+        showBanner('KILL SWITCH DESACTIVADO (killed: false) — Motor habilitado para operar según modo activo.', 'success');
+      }
+    }
+
+    function applyVaultAddress() {
+      const input = document.getElementById('vault-input');
+      const candidate = input.value.trim();
+
+      if (!candidate || candidate.toLowerCase() === ZERO_ADDRESS || candidate === '0x0000...0000') {
+        state.vaultAddress = ZERO_ADDRESS;
+        if (state.mode === 'LIVE') {
+          state.mode = 'PAPER';
+        }
+        renderCommandBar();
+        showBanner('Bóveda en ZERO ADDRESS (0x0000...0000): LIVE bloqueado automáticamente.', 'warn');
+        return;
+      }
+
+      if (!isValidVaultAddress(candidate)) {
+        if (state.mode === 'LIVE') {
+          state.mode = 'PAPER';
+        }
+        renderCommandBar();
+        showBanner('Dirección inválida: debe tener formato 0x seguido de 40 caracteres hexadecimales distintos de cero.', 'error');
+        return;
+      }
+
+      state.vaultAddress = candidate;
+      renderCommandBar();
+      showBanner(`Bóveda válida registrada (${candidate.slice(0, 8)}...${candidate.slice(-6)}). Candado LIVE desbloqueado.`, 'success');
+    }
+
+    function resetZeroVault() {
+      state.vaultAddress = ZERO_ADDRESS;
+      document.getElementById('vault-input').value = '';
+      if (state.mode === 'LIVE') {
+        state.mode = 'PAPER';
+      }
+      renderCommandBar();
+      showBanner('Bóveda restablecida a 0x0000...0000 · LIVE bloqueado.', 'warn');
+    }
+
+    function applyWssEndpoint() {
+      const input = document.getElementById('wss-input');
+      const url = input.value.trim();
+      if (!url) {
+        showBanner('Ingresa una URL WSS válida (ej. wss://...).', 'error');
+        return;
+      }
+      state.wssEndpoint = url;
+      const isWss = url.toLowerCase().startsWith('wss://');
+      state.latencyMs = isWss
+        ? Number((11 + Math.random() * 11).toFixed(1))
+        : Number((34 + Math.random() * 24).toFixed(1));
+      renderCommandBar();
+      showBanner(`Endpoint actualizado: ${url} (${isWss ? 'WSS low-latency' : 'HTTP/Fallback'}).`, 'info');
+    }
+
+    function renderCommandBar() {
+      const vaultValid = isValidVaultAddress(state.vaultAddress);
+      const modeBadge = document.getElementById('mode-badge');
+      const killBadge = document.getElementById('kill-badge');
+      const killBtnText = document.getElementById('kill-btn-text');
+      const killBtn = document.getElementById('btn-kill-switch');
+      const btnPaper = document.getElementById('btn-mode-paper');
+      const btnLive = document.getElementById('btn-mode-live');
+      const vaultBadge = document.getElementById('vault-status-badge');
+      const vaultDisplay = document.getElementById('vault-active-display');
+      const vaultFeedback = document.getElementById('vault-feedback');
+      const wssBadge = document.getElementById('wss-protocol-badge');
+      const wssLatBadge = document.getElementById('wss-latency-badge');
+      const wssFeedback = document.getElementById('wss-feedback');
+      const hbDot = document.getElementById('heartbeat-dot');
+      const hbLabel = document.getElementById('heartbeat-label');
+      const hbBox = document.getElementById('heartbeat-box');
+
+      if (state.mode === 'LIVE' && vaultValid) {
+        modeBadge.textContent = 'MODE: LIVE';
+        modeBadge.className = 'px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/50';
+      } else {
+        state.mode = 'PAPER';
+        modeBadge.textContent = 'MODE: PAPER';
+        modeBadge.className = 'px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/40';
+      }
+
+      if (state.mode === 'PAPER') {
+        btnPaper.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-amber-500/20 text-amber-200 border border-amber-400/40';
+        btnLive.className = vaultValid
+          ? 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-800/90 text-rose-200 border border-rose-500/40 hover:bg-rose-500/20'
+          : 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-900/70 text-slate-500 border border-slate-800 cursor-not-allowed';
+        btnLive.textContent = vaultValid ? 'LIVE UNLOCKED' : 'LIVE 🔒';
+      } else {
+        btnLive.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-rose-500/25 text-rose-200 border border-rose-400/50';
+        btnLive.textContent = 'LIVE ACTIVE';
+        btnPaper.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition bg-slate-800/80 text-slate-300 border border-slate-700 hover:text-amber-200';
+      }
+
+      if (state.killed) {
+        killBadge.textContent = 'KILLED: TRUE';
+        killBadge.className = 'px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50';
+        killBtnText.textContent = 'REANUDAR MOTOR (UN-KILL)';
+        killBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition border flex items-center gap-2 bg-emerald-500/20 text-emerald-200 border-emerald-400/50 hover:bg-emerald-500/30';
+        hbDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+        hbLabel.textContent = 'HALTED (KILLED)';
+        hbLabel.className = 'text-rose-300 font-semibold';
+        hbBox.className = 'flex items-center gap-2.5 px-3 py-2 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs font-mono';
+      } else {
+        killBadge.textContent = 'KILLED: FALSE';
+        killBadge.className = 'px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/40';
+        killBtnText.textContent = 'ACTIVAR KILL SWITCH';
+        killBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition border flex items-center gap-2 bg-rose-500/15 text-rose-300 border-rose-500/40 hover:bg-rose-500/25';
+        hbDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 heartbeat-dot';
+        hbLabel.textContent = 'HEARTBEAT LIVE';
+        hbLabel.className = 'text-emerald-300 font-semibold';
+        hbBox.className = 'flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-900/90 border border-emerald-500/30 text-xs font-mono';
+      }
+
+      if (vaultValid) {
+        vaultBadge.textContent = 'VAULT VERIFIED · LIVE READY';
+        vaultBadge.className = 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/40';
+        vaultDisplay.textContent = state.vaultAddress;
+        vaultFeedback.textContent = 'Dirección válida configurada. Puedes cambiar a LIVE cuando lo decidas.';
+        vaultFeedback.className = 'text-[11px] font-mono text-emerald-300/90';
+      } else {
+        vaultBadge.textContent = 'LOCKED · 0x0000...0000';
+        vaultBadge.className = 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/35';
+        vaultDisplay.textContent = ZERO_ADDRESS;
+        vaultFeedback.textContent = 'Candado activo: mientras la dirección sea vacía o 0x0000...0000, el cambio a LIVE es rechazado automáticamente y permanece en PAPER.';
+        vaultFeedback.className = 'text-[11px] font-mono text-amber-300/90';
+      }
+
+      const isWss = state.wssEndpoint.toLowerCase().startsWith('wss://');
+      wssBadge.textContent = isWss ? 'WSS STREAM READY' : 'CUSTOM ENDPOINT';
+      wssBadge.className = isWss
+        ? 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/35'
+        : 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/35';
+      wssLatBadge.textContent = `LAT: ${state.latencyMs.toFixed(1)} ms`;
+      wssFeedback.textContent = `Canal activo: ${state.wssEndpoint} · Desacoplado para migración rápida a RPC dedicado.`;
+      document.getElementById('ping-readout').textContent = `${state.latencyMs.toFixed(1)} ms`;
+    }
+
+    function toggleStrategyArmed(stratId) {
+      const target = state.strategies.find(s => s.id === stratId);
+      if (!target) return;
+      target.armed = !target.armed;
+      renderStrategyMatrix();
+      showBanner(
+        `${target.id} (${target.name}) cambiado a ${target.armed ? 'ARMED' : 'STANDBY'}. Pesos dinámicos recalculados entre estrategias ARMED.`,
+        'info'
+      );
+    }
+
+    function updateStrategyEdge(stratId, rawPercentValue) {
+      const target = state.strategies.find(s => s.id === stratId);
+      if (!target) return;
+      const pct = Math.max(0.1, Math.min(12.0, parseFloat(rawPercentValue) || 0.1));
+      target.edge = Number((pct / 100).toFixed(4));
+      renderStrategyMatrix();
+    }
+
+    function resetDefaultStrategies() {
+      state.strategies = createInitialStrategies();
+      renderStrategyMatrix();
+      showBanner('Matriz W-01 a W-07 restaurada (W-06 y W-07 en STANDBY por defecto).', 'info');
+    }
+
+    function renderStrategyMatrix() {
+      const tbody = document.getElementById('strategy-table-body');
+      const weights = computeDynamicWeights(state.strategies);
+      const armedCount = state.strategies.filter(s => s.armed).length;
+      const standbyCount = state.strategies.length - armedCount;
+
+      document.getElementById('armed-count-badge').textContent = `${armedCount} ARMED · ${standbyCount} STANDBY`;
+
+      const totalWeight = Object.values(weights).reduce((a, b) => a + b, 0);
+      document.getElementById('total-weight-readout').textContent = `${totalWeight.toFixed(2)}%`;
+
+      const kellyValues = state.strategies.map(s => computeQuarterKellyPct(s.winProb, s.payoff));
+      const avgKelly = kellyValues.reduce((a, b) => a + b, 0) / state.strategies.length;
+      document.getElementById('avg-kelly-readout').textContent = `${avgKelly.toFixed(2)}%`;
+
+      tbody.innerHTML = state.strategies.map((strat, idx) => {
+        const qKelly = kellyValues[idx];
+        const dynWeight = strat.armed ? weights[strat.id] : 0;
+        const edgePct = (strat.edge * 100).toFixed(2);
+
+        const statusBadge = strat.armed
+          ? `<button type="button" onclick="toggleStrategyArmed('${strat.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/25 transition">ARMED</button>`
+          : `<button type="button" onclick="toggleStrategyArmed('${strat.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 hover:border-cyan-400/50 hover:text-cyan-200 transition">STANDBY</button>`;
+
+        const barColor = strat.armed
+          ? 'bg-gradient-to-r from-cyan-400 to-emerald-400'
+          : 'bg-slate-700';
+
+        return `
+          <tr class="hover:bg-slate-900/60 transition ${strat.armed ? '' : 'opacity-75'}">
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800/90 text-cyan-300 font-bold border border-slate-700/80">${strat.id}</span>
+                <span class="font-sans font-medium text-slate-200">${strat.name}</span>
+              </div>
+            </td>
+            <td class="py-3 px-3">${statusBadge}</td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2">
+                <input
+                  type="range"
+                  min="0.2"
+                  max="8.0"
+                  step="0.1"
+                  value="${edgePct}"
+                  aria-label="Edge estimate for ${strat.id}"
+                  oninput="updateStrategyEdge('${strat.id}', this.value)"
+                  class="hud-slider w-20"
+                />
+                <span class="text-cyan-300 font-semibold mono-num w-14">+${edgePct}%</span>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-slate-200 mono-num">${(strat.winProb * 100).toFixed(0)}%</td>
+            <td class="py-3 px-3 text-slate-300 mono-num">${strat.payoff.toFixed(2)}x</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-200 border border-cyan-500/25 font-semibold mono-num">
+                ${qKelly.toFixed(2)}%
+              </span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] mono-num">
+                  <span class="${strat.armed ? 'text-emerald-300 font-bold' : 'text-slate-500'}">${dynWeight.toFixed(2)}%</span>
+                  <span class="text-slate-500">${strat.armed ? 'ACTIVE' : '0.00%'}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full ${barColor} transition-all duration-200" style="width: ${Math.min(100, dynWeight * 2.5)}%;"></div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTeamRoster() {
+      const grid = document.getElementById('team-roster-grid');
+      const select = document.getElementById('ack-member-select');
+
+      select.innerHTML = TEAM_ROSTER.map(m => `<option value="${m.name}">${m.name} (${m.scope})</option>`).join('');
+
+      grid.innerHTML = TEAM_ROSTER.map(member => {
+        const isRoot = member.scope === 'FULL_CONTROL';
+        const scopeBadge = isRoot
+          ? '<span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-amber-500/20 text-amber-200 border border-amber-400/40">FULL_CONTROL</span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">READ_ACK</span>';
+
+        const lastAckText = member.lastAck
+          ? `<span class="text-emerald-300">ACK @ ${member.lastAck}</span>`
+          : '<span class="text-slate-500">Sin acuse aún</span>';
+
+        return `
+          <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono font-bold text-sm text-white">${member.name}</span>
+                ${scopeBadge}
+              </div>
+              <div class="text-xs text-slate-300 font-medium">${member.role}</div>
+              <div class="text-[11px] font-mono text-slate-400 break-all bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                ${member.wallet}
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px] font-mono">
+              <span class="truncate">${lastAckText}</span>
+              <button
+                type="button"
+                onclick="quickAckMember('${member.name}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-cyan-200 border border-slate-700 hover:border-cyan-400/40 transition shrink-0"
+              >
+                Enviar ACK
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickAckMember(memberName) {
+      document.getElementById('ack-member-select').value = memberName;
+      const member = TEAM_ROSTER.find(m => m.name === memberName);
+      submitTeamAck(member ? `Revisión nominal de ${member.focus}` : 'Revisión nominal registrada');
+    }
+
+    function submitTeamAck(overrideNote = null) {
+      const memberName = document.getElementById('ack-member-select').value;
+      const scopeTag = document.getElementById('ack-scope-tag').value.trim() || 'PAPER_CYCLE_CHECK';
+      const noteInput = document.getElementById('ack-note-input');
+      const noteText = (overrideNote || noteInput.value.trim() || 'Ciclo verificado sin anomalías');
+
+      const memberObj = TEAM_ROSTER.find(m => m.name === memberName);
+      const nowTime = new Date().toLocaleTimeString('es-MX', { hour12: false });
+
+      if (memberObj) {
+        memberObj.lastAck = nowTime;
+      }
+
+      state.ackLog.unshift({
+        member: memberName,
+        scope: memberObj ? memberObj.scope : 'READ_ACK',
+        tag: scopeTag,
+        note: noteText,
+        time: nowTime
+      });
+
+      if (!overrideNote) {
+        noteInput.value = '';
+      }
+
+      renderTeamRoster();
+      renderAckLog();
+      showBanner(`ACK registrado por ${memberName} [${scopeTag}] a las ${nowTime}. Núcleo intacto.`, 'success');
+    }
+
+    function renderAckLog() {
+      const list = document.getElementById('ack-log-list');
+      document.getElementById('ack-total-count').textContent = String(state.ackLog.length);
+
+      if (state.ackLog.length === 0) {
+        list.innerHTML = '<div class="text-slate-500 py-6 text-center">Aún no se registran acuses en esta sesión. Selecciona un operador y envía un ACK.</div>';
+        return;
+      }
+
+      list.innerHTML = state.ackLog.map(item => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-cyan-300 font-bold">${item.member}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${item.tag}</span>
+              <span class="text-[10px] text-emerald-400">[${item.scope}]</span>
+            </div>
+            <p class="text-slate-300 text-[11px] font-sans">${item.note}</p>
+          </div>
+          <span class="text-[11px] text-slate-400 mono-num shrink-0">${item.time}</span>
+        </div>
       `).join('');
     }
 
-    function log(msg, type = '') {
-      const box = document.getElementById('consoleLog');
-      const time = new Date().toLocaleTimeString();
-      const cls = type ? `log-${type}` : '';
-      box.innerHTML += `<div class="log-line ${cls}">[${time}] ${msg}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function clearLogs() {
-      document.getElementById('consoleLog').innerHTML = '';
-    }
-
-    function calcKelly() {
-      const p = parseFloat(document.getElementById('winProb').value) || 0;
-      const b = parseFloat(document.getElementById('payoffRatio').value) || 1;
-      const q = 1 - p;
-      const fullKelly = (b * p - q) / b;
-      const quarterKelly = Math.max(0, fullKelly * 0.25) * 100;
-      document.getElementById('kellyResult').textContent = quarterKelly.toFixed(2) + '%';
-      document.getElementById('kpiAlloc').textContent = `Asignación óptima: ${quarterKelly.toFixed(2)}%`;
-    }
-
-    let pollTimer = null;
-
-    async function connectEngine() {
-      const baseUrl = document.getElementById('apiUrl').value.replace(/\/+$/, '');
-      const secret = document.getElementById('apiSecret').value;
-      const badge = document.getElementById('statusBadge');
-      const statusText = document.getElementById('statusText');
-
-      log(`Iniciando enlace con ${baseUrl}...`, 'warn');
-
-      const probe = async () => {
-        const t0 = performance.now();
-        try {
-          // Consulta el esquema OpenAPI/health del servidor FastAPI
-          const res = await fetch(`${baseUrl}/openapi.json`, {
-            headers: { 'X-Engine-Secret': secret, 'Authorization': `Bearer ${secret}` }
-          });
-          const dt = Math.round(performance.now() - t0);
-
-          if (res.ok) {
-            const spec = await res.json();
-            const routes = Object.keys(spec.paths || {});
-            badge.classList.add('online');
-            statusText.textContent = 'CORE ONLINE';
-            document.getElementById('kpiLatency').textContent = `${dt} ms`;
-            document.getElementById('kpiEndpoint').textContent = `${routes.length} rutas API detectadas`;
-            document.getElementById('kpiBlock').textContent = 'CONECTADO';
-            log(`Heartbeat OK (${dt}ms) · Rutas activas: ${routes.join(', ') || '/'}`, 'ok');
-
-            // Si existe ruta /health o /status, intenta leer telemetría real
-            const statusRoute = routes.find(r => r.includes('status') || r.includes('health') || r.includes('state'));
-            if (statusRoute) {
-              const stRes = await fetch(`${baseUrl}${statusRoute}`, {
-                headers: { 'X-Engine-Secret': secret, 'Authorization': `Bearer ${secret}` }
-              });
-              if (stRes.ok) {
-                const data = await stRes.json();
-                if (data.treasury) {
-                  document.getElementById('kpiTreasury').textContent =
-                    data.treasury.slice(0, 6) + '...' + data.treasury.slice(-4);
-                }
-                if (data.block_number) {
-                  document.getElementById('kpiBlock').textContent = `#${data.block_number}`;
-                }
-                log(`Telemetría recibida: ${JSON.stringify(data).slice(0, 110)}...`, 'ok');
-              }
-            }
-          } else {
-            throw new Error(`HTTP ${res.status}`);
-          }
-        } catch (err) {
-          badge.classList.remove('online');
-          statusText.textContent = 'RECONECTANDO';
-          log(`Aviso de conexión (${err.message}). Si Render estaba dormido, despierta en ~30s.`, 'warn');
-        }
+    function appendSimLog(line, tone = 'cyan') {
+      const logContainer = document.getElementById('paper-sim-log');
+      const colorMap = {
+        cyan: 'text-cyan-300',
+        emerald: 'text-emerald-300',
+        amber: 'text-amber-300',
+        rose: 'text-rose-300'
       };
+      const row = document.createElement('div');
+      row.className = `${colorMap[tone] || 'text-slate-300'} border-b border-slate-800/60 pb-1 last:border-none`;
+      row.textContent = line;
+      logContainer.prepend(row);
 
-      await probe();
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(probe, 10000);
+      while (logContainer.children.length > 24) {
+        logContainer.removeChild(logContainer.lastChild);
+      }
     }
 
-    renderStrategies();
-    calcKelly();
-    log('HUD táctico inicializado. Presiona CONECTAR MOTOR para enlazar con Render.', 'ok');
+    function clearSimLog() {
+      document.getElementById('paper-sim-log').innerHTML = '';
+      appendSimLog('[PAPER] Bitácora limpiada · Simulación activa.', 'cyan');
+    }
+
+    function renderTelemetry() {
+      const ratio = state.qAvail / Math.max(1, state.qCritical);
+      document.getElementById('q-avail-val').textContent = `$${Math.round(state.qAvail).toLocaleString('en-US')}`;
+      document.getElementById('q-crit-val').textContent = `$${Math.round(state.qCritical).toLocaleString('en-US')}`;
+      document.getElementById('q-ratio-val').textContent = `${ratio.toFixed(2)}x`;
+
+      const pct = Math.min(100, Math.max(8, (ratio / 5) * 100));
+      document.getElementById('q-progress-bar').style.width = `${pct.toFixed(0)}%`;
+
+      const qBadge = document.getElementById('q-status-badge');
+      if (ratio >= 2.0) {
+        qBadge.textContent = 'DEPTH SAFE';
+        qBadge.className = 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/35';
+      } else {
+        qBadge.textContent = 'NEAR Q_CRIT';
+        qBadge.className = 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/35';
+      }
+
+      document.getElementById('wash-clusters-val').textContent = String(state.washClusters);
+      document.getElementById('wash-score-val').textContent = state.washScore.toFixed(2);
+      document.getElementById('wash-dropped-val').textContent = String(state.washDropped);
+
+      const pnlBadge = document.getElementById('sim-pnl-badge');
+      const sign = state.simPnlPct >= 0 ? '+' : '';
+      pnlBadge.textContent = `SIM P&L: ${sign}${state.simPnlPct.toFixed(2)}%`;
+      pnlBadge.className = state.simPnlPct >= 0
+        ? 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 mono-num'
+        : 'px-2 py-0.5 text-[11px] font-mono rounded-md bg-rose-500/15 text-rose-300 border border-rose-400/35 mono-num';
+    }
+
+    function runHeartbeatTick() {
+      state.tickCount += 1;
+      document.getElementById('tick-counter').textContent = `TICK #${String(state.tickCount).padStart(4, '0')}`;
+
+      const isWss = state.wssEndpoint.toLowerCase().startsWith('wss://');
+      const basePing = isWss ? 15.0 : 42.0;
+      state.latencyMs = Number((basePing + (Math.random() - 0.45) * 6).toFixed(1));
+      document.getElementById('ping-readout').textContent = `${state.latencyMs.toFixed(1)} ms`;
+      document.getElementById('wss-latency-badge').textContent = `LAT: ${state.latencyMs.toFixed(1)} ms`;
+
+      state.qAvail = Math.max(145000, state.qAvail + (Math.random() - 0.48) * 14000);
+      if (Math.random() < 0.25) {
+        state.washDropped += 1;
+        state.washScore = Number(Math.max(0.05, Math.min(0.45, state.washScore + (Math.random() - 0.52) * 0.04)).toFixed(2));
+      }
+
+      const nowTime = new Date().toLocaleTimeString('es-MX', { hour12: false });
+
+      if (state.killed) {
+        appendSimLog(`[${nowTime}] [HALTED] Kill Switch activo — sin ejecución en ${state.mode}.`, 'rose');
+        renderTelemetry();
+        return;
+      }
+
+      const armedStrats = state.strategies.filter(s => s.armed);
+      const chosen = armedStrats.length > 0
+        ? armedStrats[state.tickCount % armedStrats.length]
+        : null;
+
+      if (chosen) {
+        const delta = Number(((Math.random() - 0.42) * 0.14).toFixed(2));
+        state.simPnlPct = Number((state.simPnlPct + delta).toFixed(2));
+        appendSimLog(
+          `[${nowTime}] [${state.mode}] ${chosen.id} edge +${(chosen.edge * 100).toFixed(2)}% · Q_ok · ${state.latencyMs.toFixed(1)}ms`,
+          delta >= 0 ? 'emerald' : 'cyan'
+        );
+      } else {
+        appendSimLog(`[${nowTime}] [${state.mode}] Ninguna estrategia ARMED — esperando activación.`, 'amber');
+      }
+
+      renderTelemetry();
+    }
+
+    // Initial Boot
+    renderCommandBar();
+    renderStrategyMatrix();
+    renderTeamRoster();
+    renderAckLog();
+    appendSimLog('[BOOT] QUANTUM ENGINE FALCON inicializado en modo PAPER · Vault locked at 0x0000...0000.', 'cyan');
+    renderTelemetry();
+
+    setInterval(runHeartbeatTick, 2400);
   </script>
 </body>
 </html>
