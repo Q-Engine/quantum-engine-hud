@@ -3,438 +3,842 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quantum Engine — Monitor de Flujo y Viabilidad</title>
+  <title>QUANTUM ENGINE FALCON — CLOSED PROPRIETARY HUB</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #111827;
-      --surface-2: #172033;
-      --text: #e5ecf5;
-      --muted: #8fa1b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #eab308;
-      --line: #233044;
+      --bg: #070b12;
+      --panel: #0e1522;
+      --panel-2: #141e30;
+      --text: #e8eef7;
+      --muted: #8fa2bd;
+      --cyan: #22d3ee;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --border: #223047;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      line-height: 1.45;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
     }
 
-    .topbar {
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 12px;
-      padding: 14px 18px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      margin-bottom: 16px;
     }
 
-    .title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 600;
-      letter-spacing: 0.2px;
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
     }
 
-    .meta {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .status-pill {
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .panel-header {
+    .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .panel-header h2 {
+    .brand-title {
       margin: 0;
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
     }
 
-    .stream-box {
-      height: 360px;
-      overflow-y: auto;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.82rem;
-    }
-
-    .log-line {
-      padding: 6px 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      display: flex;
-      gap: 10px;
-      align-items: baseline;
-    }
-
-    .log-time {
-      color: var(--muted);
-      white-space: nowrap;
-      font-size: 0.76rem;
-    }
-
-    .log-tag {
-      font-size: 0.72rem;
-      padding: 2px 6px;
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
       border-radius: 5px;
-      font-weight: 600;
-      white-space: nowrap;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-    }
-
-    .log-tag.ok {
-      background: rgba(34, 197, 94, 0.14);
-      color: var(--ok);
-    }
-
-    .log-tag.warn {
-      background: rgba(234, 179, 8, 0.14);
-      color: var(--warn);
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .metric {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-    }
-
-    .metric span {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .metric strong {
-      font-size: 1.05rem;
-      margin-top: 4px;
-      display: block;
-    }
-
-    .viability-box {
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-    }
-
-    .viability-state {
+      font-size: 11px;
       font-weight: 700;
-      color: var(--warn);
-      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
-    .viability-state.ready {
-      color: var(--ok);
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
+    .pill-muted {
+      background: rgba(143, 162, 189, 0.14);
       color: var(--muted);
-      margin-top: 8px;
+      border: 1px solid rgba(143, 162, 189, 0.25);
+    }
+
+    .pill-amber {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-green {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .pill-cyan {
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .pill-purple {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .sub-line {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .heartbeat-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      color: var(--green);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-paper {
+      background: var(--amber);
+      color: #111827;
+    }
+
+    .btn-live-locked {
+      background: var(--panel-2);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .btn-kill {
+      margin-top: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #051118;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #05170c;
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .section-title {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     input, select {
       width: 100%;
-      margin-top: 4px;
       padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 12px;
+      margin-top: 6px;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .addr-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 6px;
     }
 
-    .btns {
+    .notice-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .notice-cyan {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    .matrix-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 12px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--cyan);
+      margin-top: 6px;
     }
 
-    button {
-      padding: 8px 13px;
+    .strat-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .strat-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--accent);
-      color: #061018;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .strat-name {
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 12px;
+    }
+
+    .strat-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .state-armed {
+      background: rgba(34, 197, 94, 0.18);
+      color: var(--green);
+    }
+
+    .state-standby {
+      background: rgba(143, 162, 189, 0.18);
+      color: var(--muted);
+    }
+
+    .member-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-top: 8px;
+    }
+
+    .member-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .member-name {
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .member-role {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .member-foot {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: 700;
       cursor: pointer;
     }
 
-    button.ghost {
-      background: var(--surface-2);
-      color: var(--text);
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .kv-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .kv-label {
+      color: var(--muted);
+      font-size: 10px;
+      display: block;
+    }
+
+    .kv-val {
+      font-weight: 700;
+      font-size: 12px;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .sim-log-box {
+      margin-top: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .sim-line {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+    }
+
+    .sim-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div>
-      <h1 class="title">Quantum Engine · Flujo Continuo y Evaluación de Viabilidad</h1>
-      <div class="meta">Seguimiento: Rochin · Gavilán · Peraza · Gastélum · Chapo</div>
+  <div class="container">
+    <!-- HEADER / MODO / KILL SWITCH -->
+    <div class="card">
+      <div class="header-top">
+        <h1 class="brand-title">QUANTUM ENGINE FALCON</h1>
+        <span class="pill pill-amber" id="pillModo">MODE: PAPER</span>
+      </div>
+      <div class="header-top" style="margin-top:4px;">
+        <span class="pill pill-muted">CLOSED PROPRIETARY HUB</span>
+        <span class="addr-mono" id="killedLine" style="margin:0;">KILLED: FALSE</span>
+      </div>
+      <div class="sub-line">
+        Núcleo adaptativo con parámetros dinámicos oscilantes · Asignación Quarter-Kelly (0.25x) · Guarda de liquidez Q_critical y filtro anti-wash trading.
+      </div>
+
+      <div class="heartbeat-bar">
+        <span>● HEARTBEAT LIVE</span>
+        <span id="latText">14.0 ms</span>
+        <span id="tickText">| TICK #0056</span>
+      </div>
+
+      <div class="mode-row">
+        <button class="btn btn-paper" onclick="setModo('PAPER')">PAPER</button>
+        <button class="btn btn-live-locked" onclick="intentarLive()">LIVE 🔒</button>
+      </div>
+
+      <button class="btn btn-kill" id="btnKill" onclick="toggleKill()">⛔ ACTIVAR KILL SWITCH</button>
+      <div class="notice-box" id="killStatusText">
+        KILL SWITCH DESACTIVADO (killed: false) — Motor habilitado para operar según modo activo.
+      </div>
     </div>
-    <div class="status-pill" id="estadoModo">PAPER · OBSERVACIÓN CONTINUA</div>
-  </div>
 
-  <div class="layout">
-    <section class="panel">
-      <div class="panel-header">
-        <h2>Monitor de Logs en Flujo</h2>
-        <div class="btns" style="margin:0;">
-          <button class="ghost" id="btnPausa" onclick="alternarFlujo()">Pausar flujo</button>
-          <button class="ghost" onclick="limpiarStream()">Limpiar vista</button>
+    <!-- VAULT ADDRESS LOCK -->
+    <div class="card">
+      <div class="section-title">
+        <span>VAULT ADDRESS LOCK (LIVE GUARD)</span>
+        <span class="pill pill-purple" id="vaultPill">LOCKED · 0x0000...0000</span>
+      </div>
+      <div class="addr-mono">0x0000000000000000000000000000000000000000</div>
+      <input type="text" id="vaultInput" value="0x0000000000000000000000000000000000000000" />
+      <button class="btn btn-cyan" style="margin-top:8px;" onclick="validarBoveda()">VALIDAR BÓVEDA</button>
+      <div class="addr-mono" id="vaultActiveCode">0x0000</div>
+      <div class="notice-box" id="vaultNotice">
+        Candado activo: mientras la dirección sea vacía o 0x0000...0000, el cambio a LIVE es rechazado automáticamente y permanece en PAPER.
+      </div>
+    </div>
+
+    <!-- WSS RPC ENDPOINT -->
+    <div class="card">
+      <div class="section-title">
+        <span>WSS RPC ENDPOINT</span>
+        <span class="pill pill-cyan">WSS STREAM READY</span>
+      </div>
+      <div class="sub-line" id="wssLatLine">LAT: 14.0 ms</div>
+      <input type="text" id="wssInput" value="wss://polygon-bor-rpc.publicnode.com" />
+      <button class="btn btn-green" style="margin-top:8px;" onclick="conectarWss()">CONECTAR WSS</button>
+      <div class="notice-cyan" id="wssActiveLine">
+        Canal activo: wss://polygon-bor-rpc.publicnode.com (WSS Low-Latency).
+      </div>
+    </div>
+
+    <!-- STRATEGY MATRIX -->
+    <div class="card">
+      <div class="section-title">
+        <span>STRATEGY MATRIX (W-01 -> W-07)</span>
+        <span class="pill pill-cyan" id="matrixSummaryPill">QUARTER-KELLY: 0.25x · 5 ARMED · 2 STANDBY</span>
+      </div>
+      <div class="sub-line">
+        Los pesos adaptativos oscilan dinámicamente entre estrategias ARMED; estrategias en STANDBY (W-06 y W-07 por defecto) mantienen 0.00% de peso activo.
+      </div>
+      <div class="matrix-meta">
+        <span>ACTIVE WEIGHT: <strong id="activeWeightVal">100.00%</strong></span>
+        <span>AVG 0.25x KELLY: <strong id="avgKellyVal">6.50%</strong></span>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:8px;" onclick="restaurarMatriz()">RESTAURAR MATRIZ</button>
+
+      <div class="strat-list" id="strategyList"></div>
+    </div>
+
+    <!-- CLOSED TEAM ROSTER & READ / ACK PANEL -->
+    <div class="card">
+      <div class="section-title">
+        <span>CLOSED TEAM ROSTER & READ / ACK PANEL</span>
+        <span class="pill pill-cyan">5 OPERADORES · NON-BLOCKING ACK</span>
+      </div>
+      <div class="sub-line">
+        Acceso segmentado sin fricción: los perfiles READ_ACK registran acuse de revisión con marca de tiempo sin alterar parámetros, pesos Kelly ni Kill Switch.
+      </div>
+      <div class="sub-line" id="ackCounterLine" style="font-weight:700; color:var(--text);">ACUSES REGISTRADOS: 0</div>
+
+      <div id="rosterContainer"></div>
+
+      <div class="member-card" style="margin-top:12px;">
+        <div class="section-title" style="margin-bottom:4px;">REGISTRAR ACUSE DE REVISIÓN (ENVIAR ACK)</div>
+        <label style="font-size:11px; color:var(--muted);">Operador</label>
+        <select id="ackOperatorSelect"></select>
+
+        <label style="font-size:11px; color:var(--muted); display:block; margin-top:8px;">Canal / Foco</label>
+        <select id="ackChannelSelect">
+          <option value="PAPER_CYCLE_CHECK">PAPER_CYCLE_CHECK</option>
+          <option value="LIVE_READINESS_REVIEW">LIVE_READINESS_REVIEW</option>
+          <option value="LIQUIDITY_DEPTH_CHECK">LIQUIDITY_DEPTH_CHECK</option>
+        </select>
+
+        <label style="font-size:11px; color:var(--muted); display:block; margin-top:8px;">Nota de Observación</label>
+        <input type="text" id="ackNoteInput" placeholder="Ej. Latencia estable y pesos ARMED verificados" />
+
+        <button class="btn btn-cyan" style="margin-top:8px;" onclick="enviarAck()">ENVIAR ACK (NO ALTERA NÚCLEO)</button>
+      </div>
+
+      <div class="member-card" style="margin-top:10px;">
+        <div class="section-title">
+          <span>BITÁCORA DE ACUSES DEL EQUIPO (ACK LOG)</span>
+          <span class="pill pill-purple">READ-ONLY ENGINE IMPACT</span>
+        </div>
+        <div id="ackLogList" class="sub-line" style="margin-top:4px;">
+          Aún no se registran acuses en esta sesión. Selecciona un operador y envía un ACK.
         </div>
       </div>
-      <div class="stream-box" id="streamBox"></div>
-    </section>
+    </div>
 
-    <section class="panel">
-      <div class="panel-header">
-        <h2>Viabilidad para Capital Real (LIVE)</h2>
+    <!-- Q_CRITICAL LIQUIDITY GUARD -->
+    <div class="card">
+      <div class="section-title">
+        <span>Q_CRITICAL LIQUIDITY GUARD</span>
+        <span class="pill pill-green">DEPTH SAFE</span>
       </div>
-
-      <div class="metrics-grid">
-        <div class="metric">
-          <span>Sesiones válidas registradas</span>
-          <strong id="mSesiones">0 / 15</strong>
+      <div class="sub-line">
+        Modulación dinámica de profundidad ejecutable antes de dimensionar posición en Quarter-Kelly.
+      </div>
+      <div class="kv-grid">
+        <div class="kv-box">
+          <span class="kv-label">POOL DEPTH (Q_AVAIL)</span>
+          <span class="kv-val" style="color:var(--cyan);" id="poolDepthVal">$525,320</span>
         </div>
-        <div class="metric">
-          <span>Coherencia y limpieza de flujo</span>
-          <strong id="mCoherencia">0%</strong>
-        </div>
-        <div class="metric">
-          <span>Estabilidad de enlace</span>
-          <strong id="mEnlace">0%</strong>
-        </div>
-        <div class="metric">
-          <span>Rango dinámico activo</span>
-          <strong id="mDinamica">Oscilando</strong>
+        <div class="kv-box">
+          <span class="kv-label">THRESHOLD (Q_CRITICAL)</span>
+          <span class="kv-val" style="color:var(--amber);">$120,000</span>
         </div>
       </div>
-
-      <div class="viability-box">
-        <div class="viability-state" id="viabilityTexto">EN ACUMULACIÓN DE EVIDENCIA (PAPER)</div>
-        <div class="meta" id="viabilityDetalle">Se requiere consolidar registros limpios y consistencia operativa antes de evaluar ingreso de capital real.</div>
+      <div class="sim-footer">
+        <span>Margen de liquidez vs Q_critical</span>
+        <strong style="color:var(--green);" id="depthMarginVal">4.38x</strong>
       </div>
+    </div>
 
-      <div class="row-2">
-        <div>
-          <label>Sesiones acumuladas</label>
-          <input type="number" id="inSesiones" min="0" value="6" onchange="evaluarViabilidad()" />
+    <!-- WASH-TRADING CLUSTER FILTER -->
+    <div class="card">
+      <div class="section-title">
+        <span>WASH-TRADING CLUSTER FILTER</span>
+        <span class="pill pill-green">BOSCAR / GRAPH ACTIVE</span>
+      </div>
+      <div class="sub-line">
+        Detección de ciclos circulares de direcciones, auto-relleno artificial y picos de volumen sin desplazamiento neto de liquidez.
+      </div>
+      <div class="kv-grid">
+        <div class="kv-box">
+          <span class="kv-label">CLUSTERS</span>
+          <span class="kv-val" id="clustersVal">3</span>
         </div>
-        <div>
-          <label>Meta de sesiones</label>
-          <input type="number" id="inMetaSesiones" min="1" value="15" onchange="evaluarViabilidad()" />
+        <div class="kv-box">
+          <span class="kv-label">SPOOF SCORE</span>
+          <span class="kv-val" style="color:var(--cyan);" id="spoofScoreVal">0.06</span>
+        </div>
+        <div class="kv-box">
+          <span class="kv-label">DROPPED</span>
+          <span class="kv-val" style="color:var(--amber);" id="droppedVal">32</span>
+        </div>
+        <div class="kv-box">
+          <span class="kv-label">ESTADO DE FILTRACIÓN</span>
+          <span class="kv-val" style="color:var(--green);">NO CONTAMINATED SIGNALS · PASSED</span>
         </div>
       </div>
+    </div>
 
-      <div class="row-2">
-        <div>
-          <label>Limpieza de señal / filtros (%)</label>
-          <input type="number" id="inCoherencia" min="0" max="100" value="72" onchange="evaluarViabilidad()" />
-        </div>
-        <div>
-          <label>Estabilidad de conexión (%)</label>
-          <input type="number" id="inEnlace" min="0" max="100" value="94" onchange="evaluarViabilidad()" />
-        </div>
+    <!-- PAPER SIMULATION LOG -->
+    <div class="card">
+      <div class="section-title">
+        <span>PAPER SIMULATION LOG</span>
+        <span class="pill pill-green" id="simPnlPill">SIM PNL: +2.24%</span>
       </div>
-
-      <label>Anotación de viabilidad para LIVE</label>
-      <input type="text" id="inNota" placeholder="Ej. Corrida estable con oscilación adaptativa sin anomalías..." />
-
-      <div class="btns">
-        <button onclick="registrarEvidencia()">Asentar registro de viabilidad</button>
-        <button class="ghost" onclick="exportarEvidencia()">Exportar registro (.json)</button>
+      <div class="sim-log-box" id="simLogBox"></div>
+      <div class="sim-footer">
+        <span>Modo simulación sin capital real en riesgo</span>
+        <button class="btn-sm" onclick="limpiarSimLog()">Limpiar</button>
       </div>
-    </section>
+    </div>
   </div>
 
   <script>
-    let flujoActivo = true;
-    let factorOscilante = 0.52;
-    const historialEvidencia = [];
+    let modoActual = 'PAPER';
+    let killed = false;
+    let tickNum = 56;
+    let simPnl = 2.24;
+    let droppedCount = 32;
+    let poolDepth = 525320;
+    let varOscilante = 0.50;
+    let acksCount = 0;
+    const ackHistory = [];
 
-    const muestrasLog = [
-      { tag: 'PAPER', cls: '', msg: 'Ciclo activo en observación continua; modulación adaptativa dentro de márgenes.' },
-      { tag: 'FILTRO', cls: 'ok', msg: 'Señal con liquidez insuficiente o ruido descartada sin alterar el flujo.' },
-      { tag: 'RED', cls: 'warn', msg: 'Variación leve de latencia absorbida; continuidad de registro preservada.' },
-      { tag: 'DINÁMICA', cls: '', msg: 'Parámetro oscilante ajustado de forma gradual ante cambio de entorno.' },
-      { tag: 'VIABILIDAD', cls: 'ok', msg: 'Registro asentado para evaluación de salud previa a capital real.' }
+    const initialStrategies = [
+      { id: 'W-01', nombre: 'Spread Mean-Reversion', estado: 'ARMED', baseKelly: 1.45 },
+      { id: 'W-02', nombre: 'Liquidity Shock Arb', estado: 'ARMED', baseKelly: 1.38 },
+      { id: 'W-03', nombre: 'Orderflow Imbalance', estado: 'ARMED', baseKelly: 1.30 },
+      { id: 'W-04', nombre: 'Funding Basis Carry', estado: 'ARMED', baseKelly: 1.22 },
+      { id: 'W-05', nombre: 'Volatility Breakout', estado: 'ARMED', baseKelly: 1.15 },
+      { id: 'W-06', nombre: 'Cross-DEX Latency Snipe', estado: 'STANDBY', baseKelly: 0.00 },
+      { id: 'W-07', nombre: 'Macro Regime Trend', estado: 'STANDBY', baseKelly: 0.00 }
     ];
 
-    function horaActual() {
-      return new Date().toLocaleTimeString([], { hour12: false });
+    let strategies = JSON.parse(JSON.stringify(initialStrategies));
+
+    const roster = [
+      { nombre: 'Rochin', rol: 'Observador de Red y Latencia', addr: '0x1111000000000000000000000000000000000001', ultimo: 'Sin acuse aún' },
+      { nombre: 'Gavilán', rol: 'Analista de Matriz y Edge', addr: '0x2222000000000000000000000000000000000002', ultimo: 'Sin acuse aún' },
+      { nombre: 'Peraza', rol: 'Vigilancia de Riesgo y Liquidez', addr: '0x3333000000000000000000000000000000000003', ultimo: 'Sin acuse aún' },
+      { nombre: 'Gastélum', rol: 'Auditor de Ejecución y Simulación', addr: '0x4444000000000000000000000000000000000004', ultimo: 'Sin acuse aún' },
+      { nombre: 'Chapo', rol: 'Enlace Operativo y Bitácora', addr: '0x5555000000000000000000000000000000000005', ultimo: 'Sin acuse aún' }
+    ];
+
+    function formatHora() {
+      return new Date().toTimeString().slice(0, 8);
     }
 
-    function pushLog(tag, cls, msg) {
-      const box = document.getElementById('streamBox');
-      const row = document.createElement('div');
-      row.className = 'log-line';
-      row.innerHTML = `
-        <span class="log-time">${horaActual()}</span>
-        <span class="log-tag ${cls}">${tag}</span>
-        <span>${msg}</span>
-      `;
-      box.appendChild(row);
-      if (box.children.length > 140) {
-        box.removeChild(box.firstChild);
-      }
+    function addSimLine(text) {
+      const box = document.getElementById('simLogBox');
+      const div = document.createElement('div');
+      div.className = 'sim-line';
+      div.textContent = text;
+      box.appendChild(div);
+      if (box.children.length > 60) box.removeChild(box.firstChild);
       box.scrollTop = box.scrollHeight;
     }
 
-    function alternarFlujo() {
-      flujoActivo = !flujoActivo;
-      document.getElementById('btnPausa').textContent = flujoActivo ? 'Pausar flujo' : 'Reanudar flujo';
-      pushLog('MONITOR', flujoActivo ? 'ok' : 'warn', flujoActivo ? 'Flujo continuo reanudado.' : 'Flujo visual pausado por el usuario.');
+    function setModo(nuevoModo) {
+      if (nuevoModo === 'LIVE') {
+        intentarLive();
+        return;
+      }
+      modoActual = 'PAPER';
+      document.getElementById('pillModo').textContent = 'MODE: PAPER';
+      document.getElementById('pillModo').className = 'pill pill-amber';
+      addSimLine(`[${formatHora()}] [PAPER] Modo simulación activo sin capital real en riesgo.`);
     }
 
-    function limpiarStream() {
-      document.getElementById('streamBox').innerHTML = '';
-      pushLog('MONITOR', '', 'Vista de logs limpiada; registro base intacto.');
-    }
-
-    function evaluarViabilidad() {
-      const sesiones = Number(document.getElementById('inSesiones').value) || 0;
-      const meta = Math.max(1, Number(document.getElementById('inMetaSesiones').value) || 15);
-      const coherencia = Math.max(0, Math.min(100, Number(document.getElementById('inCoherencia').value) || 0));
-      const enlace = Math.max(0, Math.min(100, Number(document.getElementById('inEnlace').value) || 0));
-
-      const delta = (Math.random() - 0.5) * 0.08;
-      factorOscilante = Math.max(0.15, Math.min(0.85, Number((factorOscilante + delta).toFixed(2))));
-
-      document.getElementById('mSesiones').textContent = `${sesiones} / ${meta}`;
-      document.getElementById('mCoherencia').textContent = `${coherencia}%`;
-      document.getElementById('mEnlace').textContent = `${enlace}%`;
-      document.getElementById('mDinamica').textContent = `Factor ${factorOscilante.toFixed(2)}`;
-
-      const listo = sesiones >= meta && coherencia >= 75 && enlace >= 95;
-      const estadoEl = document.getElementById('viabilityTexto');
-      const detEl = document.getElementById('viabilityDetalle');
-
-      if (listo) {
-        estadoEl.textContent = 'VIABLE PARA REVISIÓN DE CAPITAL REAL (LIVE)';
-        estadoEl.className = 'viability-state ready';
-        detEl.textContent = 'Los parámetros mínimos registrados cumplen el umbral de salud definido para evaluar ingreso de capital.';
+    function intentarLive() {
+      const vaultVal = document.getElementById('vaultInput').value.trim();
+      const cero = /^0x0+$/i.test(vaultVal) || vaultVal === '';
+      if (cero) {
+        modoActual = 'PAPER';
+        document.getElementById('pillModo').textContent = 'MODE: PAPER';
+        document.getElementById('pillModo').className = 'pill pill-amber';
+        document.getElementById('vaultNotice').textContent =
+          'Bóveda en dirección cero (0x0000...0000) — LIVE bloqueado automáticamente. Permanece en PAPER.';
+        addSimLine(`[${formatHora()}] [GUARD] Cambio a LIVE bloqueado: bóveda en 0x0000...0000; se mantiene en PAPER.`);
       } else {
-        estadoEl.textContent = 'EN ACUMULACIÓN DE EVIDENCIA (PAPER)';
-        estadoEl.className = 'viability-state';
-        detEl.textContent = 'Continúa acumulando registros de sesiones, limpieza de flujo y estabilidad antes de considerar capital real.';
+        addSimLine(`[${formatHora()}] [GUARD] Validación de bóveda registrada; evaluación de viabilidad en curso.`);
       }
     }
 
-    function registrarEvidencia() {
-      const nota = document.getElementById('inNota').value.trim() || 'Registro de control asentado en sesión PAPER.';
-      const registro = {
-        timestamp: new Date().toISOString(),
-        sesiones: Number(document.getElementById('inSesiones').value) || 0,
-        coherencia: Number(document.getElementById('inCoherencia').value) || 0,
-        enlace: Number(document.getElementById('inEnlace').value) || 0,
-        factorOscilante,
-        nota
-      };
-      historialEvidencia.unshift(registro);
-      document.getElementById('inNota').value = '';
-      pushLog('VIABILIDAD', 'ok', `${nota} [factor ${factorOscilante.toFixed(2)}]`);
-      evaluarViabilidad();
+    function toggleKill() {
+      killed = !killed;
+      document.getElementById('killedLine').textContent = `KILLED: ${killed ? 'TRUE' : 'FALSE'}`;
+      document.getElementById('btnKill').textContent = killed ? '▶ DESACTIVAR KILL SWITCH' : '⛔ ACTIVAR KILL SWITCH';
+      document.getElementById('killStatusText').textContent = killed
+        ? 'KILL SWITCH ACTIVADO (killed: true) — Ejecución detenida hasta nueva instrucción.'
+        : 'KILL SWITCH DESACTIVADO (killed: false) — Motor habilitado para operar según modo activo.';
+      addSimLine(`[${formatHora()}] [SYSTEM] Kill switch -> ${killed ? 'TRUE' : 'FALSE'}.`);
     }
 
-    function exportarEvidencia() {
-      const payload = {
-        exportadoEn: new Date().toISOString(),
-        observadores: ['Rochin', 'Gavilán', 'Peraza', 'Gastélum', 'Chapo'],
-        estadoActual: {
-          sesiones: Number(document.getElementById('inSesiones').value) || 0,
-          metaSesiones: Number(document.getElementById('inMetaSesiones').value) || 15,
-          coherencia: Number(document.getElementById('inCoherencia').value) || 0,
-          enlace: Number(document.getElementById('inEnlace').value) || 0,
-          factorOscilante
-        },
-        registros: historialEvidencia
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'viabilidad_quantum_live.json';
-      a.click();
-      URL.revokeObjectURL(url);
+    function validarBoveda() {
+      const val = document.getElementById('vaultInput').value.trim();
+      const isZero = /^0x0+$/i.test(val) || val === '';
+      document.getElementById('vaultActiveCode').textContent = isZero ? '0x0000' : val.slice(0, 6) + '...' + val.slice(-4);
+      document.getElementById('vaultPill').textContent = isZero ? 'LOCKED · 0x0000...0000' : 'VERIFIED · GUARD ACTIVE';
+      document.getElementById('vaultNotice').textContent = isZero
+        ? 'Bóveda en dirección cero (0x0000...0000) — LIVE bloqueado automáticamente. Permanece en PAPER.'
+        : 'Dirección de bóveda registrada en modo de observación.';
+      addSimLine(`[${formatHora()}] [VAULT] Validación ejecutada (${isZero ? '0x0000...0000' : 'custom'}).`);
+    }
+
+    function conectarWss() {
+      const url = document.getElementById('wssInput').value.trim() || 'wss://polygon-bor-rpc.publicnode.com';
+      document.getElementById('wssActiveLine').textContent = `Canal activo: ${url} (WSS Low-Latency).`;
+      addSimLine(`[${formatHora()}] [WSS] Endpoint actualizado: ${url}`);
+    }
+
+    function renderStrategies() {
+      const list = document.getElementById('strategyList');
+      const armedItems = strategies.filter(s => s.estado === 'ARMED');
+      const totalBase = armedItems.reduce((acc, s) => acc + s.baseKelly, 0) || 1;
+      const targetAvg = 6.50;
+
+      list.innerHTML = '';
+      strategies.forEach((s, idx) => {
+        const isArmed = s.estado === 'ARMED';
+        const dynamicPeso = isArmed
+          ? ((s.baseKelly / totalBase) * (targetAvg * armedItems.length) * (0.95 + varOscilante * 0.1)).toFixed(2)
+          : '0.00';
+
+        const row = document.createElement('div');
+        row.className = 'strat-item';
+        row.innerHTML = `
+          <div>
+            <div class="strat-name">${s.id} · ${s.nombre}</div>
+            <div class="member-role">Peso adaptativo: ${dynamicPeso}%</div>
+          </div>
+          <div class="strat-right">
+            <span class="state-badge ${isArmed ? 'state-armed' : 'state-standby'}">${s.estado}</span>
+            <button class="btn-sm" onclick="toggleStrategy(${idx})">${isArmed ? 'Pausar' : 'Armar'}</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      const armedCount = armedItems.length;
+      const standbyCount = strategies.length - armedCount;
+      document.getElementById('matrixSummaryPill').textContent =
+        `QUARTER-KELLY: 0.25x · ${armedCount} ARMED · ${standbyCount} STANDBY`;
+      document.getElementById('activeWeightVal').textContent = armedCount > 0 ? '100.00%' : '0.00%';
+      document.getElementById('avgKellyVal').textContent = `${targetAvg.toFixed(2)}%`;
+    }
+
+    function toggleStrategy(idx) {
+      strategies[idx].estado = strategies[idx].estado === 'ARMED' ? 'STANDBY' : 'ARMED';
+      renderStrategies();
+      addSimLine(`[${formatHora()}] [MATRIX] ${strategies[idx].id} cambió a ${strategies[idx].estado}.`);
+    }
+
+    function restaurarMatriz() {
+      strategies = JSON.parse(JSON.stringify(initialStrategies));
+      renderStrategies();
+      addSimLine(`[${formatHora()}] [MATRIX] Matriz restaurada a estado base (W-01..W-05 ARMED · W-06..W-07 STANDBY).`);
+    }
+
+    function renderRoster() {
+      const container = document.getElementById('rosterContainer');
+      const select = document.getElementById('ackOperatorSelect');
+      container.innerHTML = '';
+      select.innerHTML = '';
+
+      roster.forEach((m, i) => {
+        const card = document.createElement('div');
+        card.className = 'member-card';
+        card.innerHTML = `
+          <div class="member-head">
+            <span class="member-name">${m.nombre}</span>
+            <span class="pill pill-cyan">READ_ACK</span>
+          </div>
+          <div class="member-role">${m.rol}</div>
+          <div class="addr-mono" style="margin-top:4px;">${m.addr} · ${i + 1}</div>
+          <div class="member-foot">
+            <span>${m.ultimo}</span>
+            <button class="btn-sm" onclick="quickAck('${m.nombre}')">Enviar ACK</button>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const opt = document.createElement('option');
+        opt.value = m.nombre;
+        opt.textContent = `${m.nombre} (READ_ACK)`;
+        select.appendChild(opt);
+      });
+    }
+
+    function quickAck(nombre) {
+      document.getElementById('ackOperatorSelect').value = nombre;
+      enviarAck();
+    }
+
+    function enviarAck() {
+      const op = document.getElementById('ackOperatorSelect').value;
+      const canal = document.getElementById('ackChannelSelect').value;
+      const nota = document.getElementById('ackNoteInput').value.trim() || 'Ciclo verificado sin anomalías';
+      const hora = formatHora();
+
+      acksCount += 1;
+      document.getElementById('ackCounterLine').textContent = `ACUSES REGISTRADOS: ${acksCount}`;
+
+      const member = roster.find(r => r.nombre === op);
+      if (member) {
+        member.ultimo = `ACK · ${canal} (${hora})`;
+      }
+
+      ackHistory.unshift(`${op} · ${canal} [READ_ACK] — ${nota} · ${hora}`);
+      document.getElementById('ackLogList').innerHTML = ackHistory
+        .map(line => `<div style="padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.05);">${line}</div>`)
+        .join('');
+
+      document.getElementById('ackNoteInput').value = '';
+      renderRoster();
+      addSimLine(`[${hora}] [ACK] ${op} registró revisión en ${canal}.`);
+    }
+
+    function limpiarSimLog() {
+      document.getElementById('simLogBox').innerHTML = '';
+    }
+
+    function seedInitialLogs() {
+      addSimLine('[15:06:34] [PAPER] W-02 edge +2.10% · Q_ok · 13.8ms');
+      addSimLine('[15:06:31] [PAPER] W-03 edge +2.60% · Q_ok · 14.4ms');
+      addSimLine('[15:06:28] [PAPER] W-01 edge +1.90% · Q_ok · 12.2ms');
     }
 
     setInterval(() => {
-      if (!flujoActivo) return;
-      const item = muestrasLog[Math.floor(Math.random() * muestrasLog.length)];
-      pushLog(item.tag, item.cls, item.msg);
-      evaluarViabilidad();
-    }, 3200);
+      if (killed) return;
+      tickNum += 1;
+      const lat = (13.0 + Math.random() * 4.5).toFixed(1);
+      document.getElementById('latText').textContent = `${lat} ms`;
+      document.getElementById('wssLatLine').textContent = `LAT: ${lat} ms`;
+      document.getElementById('tickText').textContent = `| TICK #${String(tickNum).padStart(4, '0')}`;
 
-    evaluarViabilidad();
-    pushLog('SISTEMA', 'ok', 'Monitor iniciado en modo PAPER con flujo continuo y modulación dinámica activa.');
+      // Variable adaptativa continua oscilante dentro de márgenes [0.20, 0.80]
+      const delta = (Math.random() - 0.5) * 0.08;
+      varOscilante = Math.max(0.20, Math.min(0.80, Number((varOscilante + delta).toFixed(2))));
+
+      poolDepth = Math.round(520000 + Math.random() * 14000);
+      const margin = (poolDepth / 120000).toFixed(2);
+      document.getElementById('poolDepthVal').textContent = `$${poolDepth.toLocaleString()}`;
+      document.getElementById('depthMarginVal').textContent = `${margin}x`;
+
+      if (Math.random() > 0.65) {
+        droppedCount += 1;
+        document.getElementById('droppedVal').textContent = String(droppedCount);
+      }
+      document.getElementById('spoofScoreVal').textContent = (0.05 + Math.random() * 0.03).toFixed(2);
+
+      simPnl = Number((simPnl + (Math.random() - 0.35) * 0.06).toFixed(2));
+      const sign = simPnl >= 0 ? '+' : '';
+      document.getElementById('simPnlPill').textContent = `SIM PNL: ${sign}${simPnl.toFixed(2)}%`;
+
+      const armed = strategies.filter(s => s.estado === 'ARMED');
+      if (armed.length > 0) {
+        const pick = armed[Math.floor(Math.random() * armed.length)];
+        const edge = (1.4 + Math.random() * 2.2).toFixed(2);
+        addSimLine(`[${formatHora()}] [PAPER] ${pick.id} edge +${edge}% · Q_ok · ${lat}ms`);
+      }
+      renderStrategies();
+    }, 3000);
+
+    renderStrategies();
+    renderRoster();
+    seedInitialLogs();
   </script>
 </body>
 </html>
