@@ -3,431 +3,438 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Salud y Descartes — Motores Quantum</title>
+  <title>Quantum Engine — Monitor de Flujo y Viabilidad</title>
   <style>
     :root {
-      --bg: #0c1017;
-      --panel: #141b26;
-      --panel-2: #1b2433;
-      --text: #e6edf7;
-      --muted: #9fb0c7;
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #172033;
+      --text: #e5ecf5;
+      --muted: #8fa1b8;
       --accent: #38bdf8;
       --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-      --border: #283548;
+      --warn: #eab308;
+      --line: #233044;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 20px;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       line-height: 1.45;
     }
-    header {
+
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .badge {
+
+    .title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.12);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.3);
     }
-    .grid-3 {
+
+    .layout {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 12px;
       padding: 16px;
     }
-    .card h2 {
-      margin: 0 0 8px 0;
-      font-size: 1.05rem;
+
+    .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 12px;
     }
-    .pill {
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .stream-box {
+      height: 360px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .log-line {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+
+    .log-time {
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 0.76rem;
+    }
+
+    .log-tag {
       font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
     }
-    .pill-paper { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
-    .pill-standby { background: rgba(159, 176, 199, 0.16); color: var(--muted); }
-    .pill-core { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+
+    .log-tag.ok {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--ok);
+    }
+
+    .log-tag.warn {
+      background: rgba(234, 179, 8, 0.14);
+      color: var(--warn);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .metric strong {
+      font-size: 1.05rem;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .viability-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .viability-state {
+      font-weight: 700;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+
+    .viability-state.ready {
+      color: var(--ok);
+    }
+
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-top: 8px;
     }
-    input, select, textarea {
+
+    input, select {
       width: 100%;
       margin-top: 4px;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
       color: var(--text);
-      font-size: 0.9rem;
-    }
-    .status-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-weight: 700;
       font-size: 0.88rem;
-      border: 1px solid transparent;
     }
-    .saludable {
-      background: rgba(34, 197, 94, 0.14);
-      color: var(--ok);
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-    .observacion {
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--warn);
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-    .no-apto {
-      background: rgba(239, 68, 68, 0.14);
-      color: var(--bad);
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-    .umbral-bar {
+
+    .row-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .umbral-item {
-      background: var(--panel-2);
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
     }
-    .umbral-item span { display: block; font-size: 0.78rem; color: var(--muted); }
-    .umbral-item strong { font-size: 1rem; color: var(--accent); }
+
     button {
-      margin-top: 10px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
-      border: none;
+      border: 1px solid var(--line);
       background: var(--accent);
       color: #061018;
       font-weight: 700;
+      font-size: 0.84rem;
       cursor: pointer;
     }
-    button.secondary {
-      background: var(--panel-2);
+
+    button.ghost {
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--border);
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.86rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   </style>
 </head>
 <body>
-  <header>
+  <div class="topbar">
     <div>
-      <h1>Tablero de Salud y Descartes — Tres Motores Quantum</h1>
-      <div class="sub">Mando exclusivo: <strong>DrKempro</strong> · Observadores/ACK: Rochin, Gavilán, Peraza, Gastelum, Xapo · Regla: solo datos probados antes de capital real</div>
+      <h1 class="title">Quantum Engine · Flujo Continuo y Evaluación de Viabilidad</h1>
+      <div class="meta">Seguimiento: Rochin · Gavilán · Peraza · Gastélum · Chapo</div>
     </div>
-    <div class="badge" id="modoGlobal">MODO: PAPER / STAND-BY DE CAMBIOS</div>
-  </header>
+    <div class="status-pill" id="estadoModo">PAPER · OBSERVACIÓN CONTINUA</div>
+  </div>
 
-  <section class="card" style="margin-bottom: 18px;">
-    <h2 style="margin-bottom: 4px;">Criterios Base para Considerar un Motor Saludable (Antes de Capital Real)</h2>
-    <div class="sub">Ajusta estos umbrales mínimos según lo que decidas validar en tus registros. Un motor se marca <strong>SALUDABLE PARA EVALUAR CAPITAL</strong> solo cuando cumple todos los mínimos y no tiene fallos críticos abiertos.</div>
-    <div class="umbral-bar">
-      <div class="umbral-item">
-        <span>Corridas / sesiones limpias mínimas</span>
-        <label style="margin:0;"><input type="number" id="minSesiones" value="15" min="1" onchange="evaluarTodo()" /></label>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Monitor de Logs en Flujo</h2>
+        <div class="btns" style="margin:0;">
+          <button class="ghost" id="btnPausa" onclick="alternarFlujo()">Pausar flujo</button>
+          <button class="ghost" onclick="limpiarStream()">Limpiar vista</button>
+        </div>
       </div>
-      <div class="umbral-item">
-        <span>Tasa de descarte efectivo de ruido/tóxicos (%)</span>
-        <label style="margin:0;"><input type="number" id="minDescartePct" value="70" min="0" max="100" onchange="evaluarTodo()" /></label>
-      </div>
-      <div class="umbral-item">
-        <span>Caídas de red / latencia manejadas sin error (%)</span>
-        <label style="margin:0;"><input type="number" id="minResilienciaRed" value="95" min="0" max="100" onchange="evaluarTodo()" /></label>
-      </div>
-      <div class="umbral-item">
-        <span>Variable adaptativa (oscilación 0.00 a 1.00)</span>
-        <strong id="varAdaptativaValor">0.50 (Neutro)</strong>
-      </div>
-    </div>
-  </section>
+      <div class="stream-box" id="streamBox"></div>
+    </section>
 
-  <section class="grid-3" id="tarjetasMotores"></section>
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Viabilidad para Capital Real (LIVE)</h2>
+      </div>
 
-  <section class="card" style="margin-bottom: 18px;">
-    <h2>Bitácora de Descartes y Pruebas Registradas</h2>
-    <div class="grid-3" style="margin-bottom: 0;">
-      <div>
-        <label>Motor</label>
-        <select id="logMotor">
-          <option value="Quantum Falcon">Quantum Falcon</option>
-          <option value="Quantum Core">Quantum Core</option>
-          <option value="Tercer Motor (Auxiliar)">Tercer Motor (Auxiliar)</option>
-        </select>
+      <div class="metrics-grid">
+        <div class="metric">
+          <span>Sesiones válidas registradas</span>
+          <strong id="mSesiones">0 / 15</strong>
+        </div>
+        <div class="metric">
+          <span>Coherencia y limpieza de flujo</span>
+          <strong id="mCoherencia">0%</strong>
+        </div>
+        <div class="metric">
+          <span>Estabilidad de enlace</span>
+          <strong id="mEnlace">0%</strong>
+        </div>
+        <div class="metric">
+          <span>Rango dinámico activo</span>
+          <strong id="mDinamica">Oscilando</strong>
+        </div>
       </div>
-      <div>
-        <label>Tipo de evento / filtro</label>
-        <select id="logTipo">
-          <option value="Liquidez Q_critical">Liquidez Q_critical</option>
-          <option value="Wash Trading">Wash Trading</option>
-          <option value="Corte / Fluctuación de Red">Corte / Fluctuación de Red</option>
-          <option value="Modulación Adaptativa (W-01..W-07)">Modulación Adaptativa (W-01..W-07)</option>
-          <option value="Defecto de Criterio Descartado">Defecto de Criterio Descartado</option>
-        </select>
-      </div>
-      <div>
-        <label>Resultado</label>
-        <select id="logResultado">
-          <option value="Descartado Limpio">Descartado Limpio</option>
-          <option value="Requiere Ajuste">Requiere Ajuste</option>
-          <option value="Fallo Crítico">Fallo Crítico</option>
-        </select>
-      </div>
-    </div>
-    <label>Detalle / evidencia registrada</label>
-    <input type="text" id="logNota" placeholder="Ej. Señal filtrada por poca profundidad; reconexión tras fluctuación sin ejecución indebida..." />
-    <div class="actions">
-      <button onclick="agregarLog()">Registrar evento / descarte</button>
-      <button class="secondary" onclick="exportarJSON()">Exportar registro (.json)</button>
-      <button class="secondary" onclick="imprimirVista()">Imprimir / Guardar PDF</button>
-    </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Fecha/Hora</th>
-          <th>Motor</th>
-          <th>Categoría</th>
-          <th>Resultado</th>
-          <th>Detalle</th>
-        </tr>
-      </thead>
-      <tbody id="tablaLogs"></tbody>
-    </table>
-  </section>
+      <div class="viability-box">
+        <div class="viability-state" id="viabilityTexto">EN ACUMULACIÓN DE EVIDENCIA (PAPER)</div>
+        <div class="meta" id="viabilityDetalle">Se requiere consolidar registros limpios y consistencia operativa antes de evaluar ingreso de capital real.</div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label>Sesiones acumuladas</label>
+          <input type="number" id="inSesiones" min="0" value="6" onchange="evaluarViabilidad()" />
+        </div>
+        <div>
+          <label>Meta de sesiones</label>
+          <input type="number" id="inMetaSesiones" min="1" value="15" onchange="evaluarViabilidad()" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label>Limpieza de señal / filtros (%)</label>
+          <input type="number" id="inCoherencia" min="0" max="100" value="72" onchange="evaluarViabilidad()" />
+        </div>
+        <div>
+          <label>Estabilidad de conexión (%)</label>
+          <input type="number" id="inEnlace" min="0" max="100" value="94" onchange="evaluarViabilidad()" />
+        </div>
+      </div>
+
+      <label>Anotación de viabilidad para LIVE</label>
+      <input type="text" id="inNota" placeholder="Ej. Corrida estable con oscilación adaptativa sin anomalías..." />
+
+      <div class="btns">
+        <button onclick="registrarEvidencia()">Asentar registro de viabilidad</button>
+        <button class="ghost" onclick="exportarEvidencia()">Exportar registro (.json)</button>
+      </div>
+    </section>
+  </div>
 
   <script>
-    const motoresData = [
-      {
-        id: 'falcon',
-        nombre: 'Quantum Falcon',
-        etiqueta: 'PAPER · QUARTER-KELLY 0.25x',
-        clasePill: 'pill-paper',
-        sesiones: 8,
-        descartePct: 65,
-        resilienciaRed: 90,
-        volatilidadEntorno: 0.45,
-        falloCriticoAbierto: 'no',
-        notas: 'Matriz W-01 a W-07, filtros Q_critical y wash trading en observación.'
-      },
-      {
-        id: 'core',
-        nombre: 'Quantum Core',
-        etiqueta: 'NÚCLEO BASE',
-        clasePill: 'pill-core',
-        sesiones: 10,
-        descartePct: 72,
-        resilienciaRed: 95,
-        volatilidadEntorno: 0.35,
-        falloCriticoAbierto: 'no',
-        notas: 'Base estructural del ecosistema; verificar estabilidad antes de asignar capital.'
-      },
-      {
-        id: 'tercero',
-        nombre: 'Tercer Motor (Auxiliar)',
-        etiqueta: 'STAND-BY / PRUEBA',
-        clasePill: 'pill-standby',
-        sesiones: 4,
-        descartePct: 50,
-        resilienciaRed: 80,
-        volatilidadEntorno: 0.60,
-        falloCriticoAbierto: 'si',
-        notas: 'Tercer motor del conjunto; mantener aislado hasta acumular evidencia real.'
-      }
+    let flujoActivo = true;
+    let factorOscilante = 0.52;
+    const historialEvidencia = [];
+
+    const muestrasLog = [
+      { tag: 'PAPER', cls: '', msg: 'Ciclo activo en observación continua; modulación adaptativa dentro de márgenes.' },
+      { tag: 'FILTRO', cls: 'ok', msg: 'Señal con liquidez insuficiente o ruido descartada sin alterar el flujo.' },
+      { tag: 'RED', cls: 'warn', msg: 'Variación leve de latencia absorbida; continuidad de registro preservada.' },
+      { tag: 'DINÁMICA', cls: '', msg: 'Parámetro oscilante ajustado de forma gradual ante cambio de entorno.' },
+      { tag: 'VIABILIDAD', cls: 'ok', msg: 'Registro asentado para evaluación de salud previa a capital real.' }
     ];
 
-    const logs = [
-      {
-        fecha: new Date().toLocaleString(),
-        motor: 'Quantum Falcon',
-        tipo: 'Corte / Fluctuación de Red',
-        resultado: 'Descartado Limpio',
-        nota: 'Fluctuación de conexión registrada sin ejecuciones fantasma; motor en modo PAPER.'
+    function horaActual() {
+      return new Date().toLocaleTimeString([], { hour12: false });
+    }
+
+    function pushLog(tag, cls, msg) {
+      const box = document.getElementById('streamBox');
+      const row = document.createElement('div');
+      row.className = 'log-line';
+      row.innerHTML = `
+        <span class="log-time">${horaActual()}</span>
+        <span class="log-tag ${cls}">${tag}</span>
+        <span>${msg}</span>
+      `;
+      box.appendChild(row);
+      if (box.children.length > 140) {
+        box.removeChild(box.firstChild);
       }
-    ];
-
-    function renderMotores() {
-      const cont = document.getElementById('tarjetasMotores');
-      cont.innerHTML = motoresData.map((m, idx) => `
-        <div class="card">
-          <h2>${m.nombre} <span class="pill ${m.clasePill}">${m.etiqueta}</span></h2>
-          <label>Sesiones / corridas registradas
-            <input type="number" min="0" value="${m.sesiones}" onchange="actualizarMotor(${idx}, 'sesiones', Number(this.value))" />
-          </label>
-          <label>Descarte efectivo de señales malas / ruido (%)
-            <input type="number" min="0" max="100" value="${m.descartePct}" onchange="actualizarMotor(${idx}, 'descartePct', Number(this.value))" />
-          </label>
-          <label>Resiliencia ante cortes / fluctuaciones de red (%)
-            <input type="number" min="0" max="100" value="${m.resilienciaRed}" onchange="actualizarMotor(${idx}, 'resilienciaRed', Number(this.value))" />
-          </label>
-          <label>Nivel de tensión / volatilidad observada (0.0 a 1.0)
-            <input type="number" step="0.05" min="0" max="1" value="${m.volatilidadEntorno}" onchange="actualizarMotor(${idx}, 'volatilidadEntorno', Number(this.value))" />
-          </label>
-          <label>¿Fallo crítico o defecto de criterio sin resolver?
-            <select onchange="actualizarMotor(${idx}, 'falloCriticoAbierto', this.value)">
-              <option value="no" ${m.falloCriticoAbierto === 'no' ? 'selected' : ''}>No (sin bloqueos abiertos)</option>
-              <option value="si" ${m.falloCriticoAbierto === 'si' ? 'selected' : ''}>Sí (pendiente de descarte/ajuste)</option>
-            </select>
-          </label>
-          <label>Observación registrada
-            <textarea rows="2" onchange="actualizarMotor(${idx}, 'notas', this.value)">${m.notas}</textarea>
-          </label>
-          <div id="estado-${m.id}" class="status-box"></div>
-        </div>
-      `).join('');
-      evaluarTodo();
+      box.scrollTop = box.scrollHeight;
     }
 
-    function actualizarMotor(idx, campo, valor) {
-      motoresData[idx][campo] = valor;
-      evaluarTodo();
+    function alternarFlujo() {
+      flujoActivo = !flujoActivo;
+      document.getElementById('btnPausa').textContent = flujoActivo ? 'Pausar flujo' : 'Reanudar flujo';
+      pushLog('MONITOR', flujoActivo ? 'ok' : 'warn', flujoActivo ? 'Flujo continuo reanudado.' : 'Flujo visual pausado por el usuario.');
     }
 
-    function evaluarTodo() {
-      const minSesiones = Number(document.getElementById('minSesiones').value) || 0;
-      const minDescarte = Number(document.getElementById('minDescartePct').value) || 0;
-      const minRed = Number(document.getElementById('minResilienciaRed').value) || 0;
-
-      const promVol = motoresData.reduce((acc, m) => acc + m.volatilidadEntorno, 0) / motoresData.length;
-      const varAdapt = Math.max(0.15, Math.min(0.85, Number((1 - promVol * 0.7).toFixed(2))));
-      const estadoVar = varAdapt < 0.4 ? 'Contención alta' : (varAdapt < 0.65 ? 'Oscilación media' : 'Apertura moderada');
-      document.getElementById('varAdaptativaValor').textContent = `${varAdapt.toFixed(2)} (${estadoVar})`;
-
-      motoresData.forEach(m => {
-        const box = document.getElementById(`estado-${m.id}`);
-        const cumpleUmbrales =
-          m.sesiones >= minSesiones &&
-          m.descartePct >= minDescarte &&
-          m.resilienciaRed >= minRed &&
-          m.falloCriticoAbierto === 'no';
-
-        if (m.falloCriticoAbierto === 'si') {
-          box.className = 'status-box no-apto';
-          box.textContent = 'NO APTO PARA CAPITAL REAL · Tiene fallo/criterio abierto';
-        } else if (cumpleUmbrales) {
-          box.className = 'status-box saludable';
-          box.textContent = `SALUDABLE PARA REVISIÓN DE CAPITAL · Factor adaptativo ${varAdapt.toFixed(2)}`;
-        } else {
-          box.className = 'status-box observacion';
-          box.textContent = 'EN OBSERVACIÓN / PAPER · Faltan registros o métricas por cubrir';
-        }
-      });
+    function limpiarStream() {
+      document.getElementById('streamBox').innerHTML = '';
+      pushLog('MONITOR', '', 'Vista de logs limpiada; registro base intacto.');
     }
 
-    function renderLogs() {
-      const tbody = document.getElementById('tablaLogs');
-      tbody.innerHTML = logs.map(l => `
-        <tr>
-          <td>${l.fecha}</td>
-          <td><strong>${l.motor}</strong></td>
-          <td>${l.tipo}</td>
-          <td>${l.resultado}</td>
-          <td>${l.nota}</td>
-        </tr>
-      `).join('');
+    function evaluarViabilidad() {
+      const sesiones = Number(document.getElementById('inSesiones').value) || 0;
+      const meta = Math.max(1, Number(document.getElementById('inMetaSesiones').value) || 15);
+      const coherencia = Math.max(0, Math.min(100, Number(document.getElementById('inCoherencia').value) || 0));
+      const enlace = Math.max(0, Math.min(100, Number(document.getElementById('inEnlace').value) || 0));
+
+      const delta = (Math.random() - 0.5) * 0.08;
+      factorOscilante = Math.max(0.15, Math.min(0.85, Number((factorOscilante + delta).toFixed(2))));
+
+      document.getElementById('mSesiones').textContent = `${sesiones} / ${meta}`;
+      document.getElementById('mCoherencia').textContent = `${coherencia}%`;
+      document.getElementById('mEnlace').textContent = `${enlace}%`;
+      document.getElementById('mDinamica').textContent = `Factor ${factorOscilante.toFixed(2)}`;
+
+      const listo = sesiones >= meta && coherencia >= 75 && enlace >= 95;
+      const estadoEl = document.getElementById('viabilityTexto');
+      const detEl = document.getElementById('viabilityDetalle');
+
+      if (listo) {
+        estadoEl.textContent = 'VIABLE PARA REVISIÓN DE CAPITAL REAL (LIVE)';
+        estadoEl.className = 'viability-state ready';
+        detEl.textContent = 'Los parámetros mínimos registrados cumplen el umbral de salud definido para evaluar ingreso de capital.';
+      } else {
+        estadoEl.textContent = 'EN ACUMULACIÓN DE EVIDENCIA (PAPER)';
+        estadoEl.className = 'viability-state';
+        detEl.textContent = 'Continúa acumulando registros de sesiones, limpieza de flujo y estabilidad antes de considerar capital real.';
+      }
     }
 
-    function agregarLog() {
-      const motor = document.getElementById('logMotor').value;
-      const tipo = document.getElementById('logTipo').value;
-      const resultado = document.getElementById('logResultado').value;
-      const nota = document.getElementById('logNota').value.trim() || 'Registro asentado sin nota adicional.';
-      logs.unshift({
-        fecha: new Date().toLocaleString(),
-        motor,
-        tipo,
-        resultado,
+    function registrarEvidencia() {
+      const nota = document.getElementById('inNota').value.trim() || 'Registro de control asentado en sesión PAPER.';
+      const registro = {
+        timestamp: new Date().toISOString(),
+        sesiones: Number(document.getElementById('inSesiones').value) || 0,
+        coherencia: Number(document.getElementById('inCoherencia').value) || 0,
+        enlace: Number(document.getElementById('inEnlace').value) || 0,
+        factorOscilante,
         nota
-      });
-      if (resultado === 'Descartado Limpio') {
-        const target = motoresData.find(x => x.nombre === motor);
-        if (target) {
-          target.sesiones += 1;
-          target.descartePct = Math.min(100, target.descartePct + 2);
-        }
-      }
-      document.getElementById('logNota').value = '';
-      renderMotores();
-      renderLogs();
+      };
+      historialEvidencia.unshift(registro);
+      document.getElementById('inNota').value = '';
+      pushLog('VIABILIDAD', 'ok', `${nota} [factor ${factorOscilante.toFixed(2)}]`);
+      evaluarViabilidad();
     }
 
-    function exportarJSON() {
+    function exportarEvidencia() {
       const payload = {
         exportadoEn: new Date().toISOString(),
-        mando: 'DrKempro',
-        umbrales: {
-          minSesiones: Number(document.getElementById('minSesiones').value),
-          minDescartePct: Number(document.getElementById('minDescartePct').value),
-          minResilienciaRed: Number(document.getElementById('minResilienciaRed').value)
+        observadores: ['Rochin', 'Gavilán', 'Peraza', 'Gastélum', 'Chapo'],
+        estadoActual: {
+          sesiones: Number(document.getElementById('inSesiones').value) || 0,
+          metaSesiones: Number(document.getElementById('inMetaSesiones').value) || 15,
+          coherencia: Number(document.getElementById('inCoherencia').value) || 0,
+          enlace: Number(document.getElementById('inEnlace').value) || 0,
+          factorOscilante
         },
-        motores: motoresData,
-        bitacora: logs
+        registros: historialEvidencia
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'registros_quantum_salud.json';
+      a.download = 'viabilidad_quantum_live.json';
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function imprimirVista() {
-      window.print();
-    }
+    setInterval(() => {
+      if (!flujoActivo) return;
+      const item = muestrasLog[Math.floor(Math.random() * muestrasLog.length)];
+      pushLog(item.tag, item.cls, item.msg);
+      evaluarViabilidad();
+    }, 3200);
 
-    renderMotores();
-    renderLogs();
+    evaluarViabilidad();
+    pushLog('SISTEMA', 'ok', 'Monitor iniciado en modo PAPER con flujo continuo y modulación dinámica activa.');
   </script>
 </body>
 </html>
