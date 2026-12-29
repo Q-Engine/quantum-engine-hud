@@ -1,844 +1,209 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUANTUM ENGINE FALCON — CLOSED PROPRIETARY HUB</title>
-  <style>
-    :root {
-      --bg: #070b12;
-      --panel: #0e1522;
-      --panel-2: #141e30;
-      --text: #e8eef7;
-      --muted: #8fa2bd;
-      --cyan: #22d3ee;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --purple: #a855f7;
-      --border: #223047;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 13px;
-      line-height: 1.4;
-    }
-
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .pill-muted {
-      background: rgba(143, 162, 189, 0.14);
-      color: var(--muted);
-      border: 1px solid rgba(143, 162, 189, 0.25);
-    }
-
-    .pill-amber {
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .pill-green {
-      background: rgba(34, 197, 94, 0.16);
-      color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-
-    .pill-cyan {
-      background: rgba(34, 211, 238, 0.15);
-      color: var(--cyan);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-    }
-
-    .pill-purple {
-      background: rgba(168, 85, 247, 0.16);
-      color: #d8b4fe;
-      border: 1px solid rgba(168, 85, 247, 0.35);
-    }
-
-    .sub-line {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 6px;
-    }
-
-    .heartbeat-bar {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      background: rgba(34, 197, 94, 0.08);
-      border: 1px solid rgba(34, 197, 94, 0.25);
-      color: var(--green);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .mode-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .btn-paper {
-      background: var(--amber);
-      color: #111827;
-    }
-
-    .btn-live-locked {
-      background: var(--panel-2);
-      color: var(--muted);
-      border-color: var(--border);
-    }
-
-    .btn-kill {
-      margin-top: 10px;
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-    }
-
-    .btn-cyan {
-      background: var(--cyan);
-      color: #051118;
-    }
-
-    .btn-green {
-      background: var(--green);
-      color: #05170c;
-    }
-
-    .btn-ghost {
-      background: var(--panel-2);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .section-title {
-      margin: 0 0 6px 0;
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 12px;
-      margin-top: 6px;
-    }
-
-    .addr-mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: var(--muted);
-      word-break: break-all;
-      margin-top: 6px;
-    }
-
-    .notice-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .notice-cyan {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      color: var(--cyan);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      word-break: break-all;
-    }
-
-    .matrix-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--cyan);
-      margin-top: 6px;
-    }
-
-    .strat-list {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .strat-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .strat-name {
-      font-weight: 700;
-      font-size: 12px;
-    }
-
-    .strat-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .state-badge {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 5px;
-      text-transform: uppercase;
-    }
-
-    .state-armed {
-      background: rgba(34, 197, 94, 0.18);
-      color: var(--green);
-    }
-
-    .state-standby {
-      background: rgba(143, 162, 189, 0.18);
-      color: var(--muted);
-    }
-
-    .member-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      margin-top: 8px;
-    }
-
-    .member-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .member-name {
-      font-weight: 800;
-      font-size: 12px;
-    }
-
-    .member-role {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .member-foot {
-      margin-top: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .btn-sm {
-      padding: 5px 9px;
-      font-size: 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .kv-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .kv-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-    }
-
-    .kv-label {
-      color: var(--muted);
-      font-size: 10px;
-      display: block;
-    }
-
-    .kv-val {
-      font-weight: 700;
-      font-size: 12px;
-      margin-top: 2px;
-      display: block;
-    }
-
-    .sim-log-box {
-      margin-top: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-
-    .sim-line {
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      color: #cbd5e1;
-    }
-
-    .sim-footer {
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-  </style>
+<head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QUANTUM ENGINE FALCON — CLOSED PROPRIETARY HUB</title>
+<style>
+:root{--bg:#070b12;--panel:#0e1522;--panel-2:#141e30;--text:#e8eef7;--muted:#8fa2bd;--cyan:#22d3ee;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--purple:#a855f7;--border:#223047}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:13px;line-height:1.4}
+.container{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand-title{margin:0;font-size:16px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.pill{display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.pill-muted{background:rgba(143,162,189,.14);color:var(--muted);border:1px solid rgba(143,162,189,.25)}
+.pill-amber{background:rgba(245,158,11,.16);color:var(--amber);border:1px solid rgba(245,158,11,.35)}
+.pill-green{background:rgba(34,197,94,.16);color:var(--green);border:1px solid rgba(34,197,94,.35)}
+.pill-cyan{background:rgba(34,211,238,.15);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
+.pill-purple{background:rgba(168,85,247,.16);color:#d8b4fe;border:1px solid rgba(168,85,247,.35)}
+.sub-line{color:var(--muted);font-size:12px;margin-top:6px}
+.heartbeat-bar{margin-top:10px;padding:8px 10px;border-radius:7px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:var(--green);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{width:100%;padding:9px 12px;border-radius:7px;border:1px solid transparent;font-weight:700;font-size:12px;cursor:pointer;text-transform:uppercase;letter-spacing:.4px}
+.btn-paper{background:var(--amber);color:#111827}
+.btn-live-locked{background:var(--panel-2);color:var(--muted);border-color:var(--border)}
+.btn-kill{margin-top:10px;background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.btn-cyan{background:var(--cyan);color:#051118}
+.btn-green{background:var(--green);color:#05170c}
+.btn-ghost{background:var(--panel-2);color:var(--text);border-color:var(--border)}
+.section-title{margin:0 0 6px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+input,select{width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:12px;margin-top:6px}
+.addr-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--muted);word-break:break-all;margin-top:6px}
+.notice-box{margin-top:8px;padding:8px 10px;border-radius:7px;background:var(--panel-2);border:1px solid var(--border);font-size:12px;color:var(--muted)}
+.notice-cyan{margin-top:8px;padding:8px 10px;border-radius:7px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35);color:var(--cyan);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;word-break:break-all}
+.matrix-meta{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--cyan);margin-top:6px}
+.strat-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.strat-item{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.strat-name{font-weight:700;font-size:12px}
+.strat-right{display:flex;align-items:center;gap:8px}
+.state-badge{font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px;text-transform:uppercase}
+.state-armed{background:rgba(34,197,94,.18);color:var(--green)}
+.state-standby{background:rgba(143,162,189,.18);color:var(--muted)}
+.member-card{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;margin-top:8px}
+.member-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.member-name{font-weight:800;font-size:12px}
+.member-role{font-size:11px;color:var(--muted);margin-top:2px}
+.member-foot{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.btn-sm{padding:5px 9px;font-size:10px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-weight:700;cursor:pointer}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kv-box{background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.kv-label{color:var(--muted);font-size:10px;display:block}
+.kv-val{font-weight:700;font-size:12px;margin-top:2px;display:block}
+.sim-log-box{margin-top:8px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;max-height:210px;overflow-y:auto}
+.sim-line{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);color:#cbd5e1}
+.sim-footer{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- HEADER / MODO / KILL SWITCH -->
-    <div class="card">
-      <div class="header-top">
-        <h1 class="brand-title">QUANTUM ENGINE FALCON</h1>
-        <span class="pill pill-amber" id="pillModo">MODE: PAPER</span>
-      </div>
-      <div class="header-top" style="margin-top:4px;">
-        <span class="pill pill-muted">CLOSED PROPRIETARY HUB</span>
-        <span class="addr-mono" id="killedLine" style="margin:0;">KILLED: FALSE</span>
-      </div>
-      <div class="sub-line">
-        Núcleo adaptativo con parámetros dinámicos oscilantes · Asignación Quarter-Kelly (0.25x) · Guarda de liquidez Q_critical y filtro anti-wash trading.
-      </div>
+<div class="container">
+<div class="card">
+<div class="header-top"><h1 class="brand-title">QUANTUM ENGINE FALCON</h1><span class="pill pill-amber" id="pillModo">MODE: PAPER</span></div>
+<div class="header-top" style="margin-top:4px;"><span class="pill pill-muted">CLOSED PROPRIETARY HUB</span><span class="addr-mono" id="killedLine" style="margin:0;">KILLED: FALSE</span></div>
+<div class="sub-line">Núcleo adaptativo con parámetros dinámicos oscilantes · Asignación Quarter-Kelly (0.25x) · Guarda de liquidez Q_critical y filtro anti-wash trading.</div>
+<div class="heartbeat-bar"><span>● HEARTBEAT LIVE</span><span id="latText">14.0 ms</span><span id="tickText">| TICK #0056</span></div>
+<div class="mode-row"><button class="btn btn-paper" onclick="setModo('PAPER')">PAPER</button><button class="btn btn-live-locked" onclick="intentarLive()">LIVE 🔒</button></div>
+<button class="btn btn-kill" id="btnKill" onclick="toggleKill()">⛔ ACTIVAR KILL SWITCH</button>
+<div class="notice-box" id="killStatusText">KILL SWITCH DESACTIVADO (killed: false) — Motor habilitado para operar según modo activo.</div>
+</div>
 
-      <div class="heartbeat-bar">
-        <span>● HEARTBEAT LIVE</span>
-        <span id="latText">14.0 ms</span>
-        <span id="tickText">| TICK #0056</span>
-      </div>
+<div class="card">
+<div class="section-title"><span>VAULT ADDRESS LOCK (LIVE GUARD)</span><span class="pill pill-purple" id="vaultPill">LOCKED · 0x0000...0000</span></div>
+<div class="addr-mono">0x0000000000000000000000000000000000000000</div>
+<input type="text" id="vaultInput" value="0x0000000000000000000000000000000000000000" />
+<button class="btn btn-cyan" style="margin-top:8px;" onclick="validarBoveda()">VALIDAR BÓVEDA</button>
+<div class="addr-mono" id="vaultActiveCode">0x0000</div>
+<div class="notice-box" id="vaultNotice">Candado activo: mientras la dirección sea vacía o 0x0000...0000, el cambio a LIVE es rechazado automáticamente y permanece en PAPER.</div>
+</div>
 
-      <div class="mode-row">
-        <button class="btn btn-paper" onclick="setModo('PAPER')">PAPER</button>
-        <button class="btn btn-live-locked" onclick="intentarLive()">LIVE 🔒</button>
-      </div>
+<div class="card">
+<div class="section-title"><span>WSS RPC ENDPOINT</span><span class="pill pill-cyan">WSS STREAM READY</span></div>
+<div class="sub-line" id="wssLatLine">LAT: 14.0 ms</div>
+<input type="text" id="wssInput" value="wss://polygon-bor-rpc.publicnode.com" />
+<button class="btn btn-green" style="margin-top:8px;" onclick="conectarWss()">CONECTAR WSS</button>
+<div class="notice-cyan" id="wssActiveLine">Canal activo: wss://polygon-bor-rpc.publicnode.com (WSS Low-Latency).</div>
+</div>
 
-      <button class="btn btn-kill" id="btnKill" onclick="toggleKill()">⛔ ACTIVAR KILL SWITCH</button>
-      <div class="notice-box" id="killStatusText">
-        KILL SWITCH DESACTIVADO (killed: false) — Motor habilitado para operar según modo activo.
-      </div>
-    </div>
+<div class="card">
+<div class="section-title"><span>STRATEGY MATRIX (W-01 -&gt; W-07)</span><span class="pill pill-cyan" id="matrixSummaryPill">QUARTER-KELLY: 0.25x · 5 ARMED · 2 STANDBY</span></div>
+<div class="sub-line">Los pesos adaptativos oscilan dinámicamente entre estrategias ARMED; estrategias en STANDBY (W-06 y W-07 por defecto) mantienen 0.00% de peso activo.</div>
+<div class="matrix-meta"><span>ACTIVE WEIGHT: <strong id="activeWeightVal">100.00%</strong></span><span>AVG 0.25x KELLY: <strong id="avgKellyVal">6.50%</strong></span></div>
+<button class="btn btn-ghost" style="margin-top:8px;" onclick="restaurarMatriz()">RESTAURAR MATRIZ</button>
+<div class="strat-list" id="strategyList"></div>
+</div>
 
-    <!-- VAULT ADDRESS LOCK -->
-    <div class="card">
-      <div class="section-title">
-        <span>VAULT ADDRESS LOCK (LIVE GUARD)</span>
-        <span class="pill pill-purple" id="vaultPill">LOCKED · 0x0000...0000</span>
-      </div>
-      <div class="addr-mono">0x0000000000000000000000000000000000000000</div>
-      <input type="text" id="vaultInput" value="0x0000000000000000000000000000000000000000" />
-      <button class="btn btn-cyan" style="margin-top:8px;" onclick="validarBoveda()">VALIDAR BÓVEDA</button>
-      <div class="addr-mono" id="vaultActiveCode">0x0000</div>
-      <div class="notice-box" id="vaultNotice">
-        Candado activo: mientras la dirección sea vacía o 0x0000...0000, el cambio a LIVE es rechazado automáticamente y permanece en PAPER.
-      </div>
-    </div>
+<div class="card">
+<div class="section-title"><span>CLOSED TEAM ROSTER &amp; READ / ACK PANEL</span><span class="pill pill-cyan">5 OPERADORES · NON-BLOCKING ACK</span></div>
+<div class="sub-line">Acceso segmentado sin fricción: los perfiles READ_ACK registran acuse de revisión con marca de tiempo sin alterar parámetros, pesos Kelly ni Kill Switch.</div>
+<div class="sub-line" id="ackCounterLine" style="font-weight:700;color:var(--text);">ACUSES REGISTRADOS: 0</div>
+<div id="rosterContainer"></div>
+<div class="member-card" style="margin-top:12px;">
+<div class="section-title" style="margin-bottom:4px;">REGISTRAR ACUSE DE REVISIÓN (ENVIAR ACK)</div>
+<label style="font-size:11px;color:var(--muted);">Operador</label>
+<select id="ackOperatorSelect"></select>
+<label style="font-size:11px;color:var(--muted);display:block;margin-top:8px;">Canal / Foco</label>
+<select id="ackChannelSelect">
+<option value="PAPER_CYCLE_CHECK">PAPER_CYCLE_CHECK</option>
+<option value="LIVE_READINESS_REVIEW">LIVE_READINESS_REVIEW</option>
+<option value="LIQUIDITY_DEPTH_CHECK">LIQUIDITY_DEPTH_CHECK</option>
+</select>
+<label style="font-size:11px;color:var(--muted);display:block;margin-top:8px;">Nota de Observación</label>
+<input type="text" id="ackNoteInput" placeholder="Ej. Latencia estable y pesos ARMED verificados" />
+<button class="btn btn-cyan" style="margin-top:8px;" onclick="enviarAck()">ENVIAR ACK (NO ALTERA NÚCLEO)</button>
+</div>
+<div class="member-card" style="margin-top:10px;">
+<div class="section-title"><span>BITÁCORA DE ACUSES DEL EQUIPO (ACK LOG)</span><span class="pill pill-purple">READ-ONLY ENGINE IMPACT</span></div>
+<div id="ackLogList" class="sub-line" style="margin-top:4px;">Aún no se registran acuses. Selecciona un operador y envía un ACK.</div>
+</div>
+</div>
 
-    <!-- WSS RPC ENDPOINT -->
-    <div class="card">
-      <div class="section-title">
-        <span>WSS RPC ENDPOINT</span>
-        <span class="pill pill-cyan">WSS STREAM READY</span>
-      </div>
-      <div class="sub-line" id="wssLatLine">LAT: 14.0 ms</div>
-      <input type="text" id="wssInput" value="wss://polygon-bor-rpc.publicnode.com" />
-      <button class="btn btn-green" style="margin-top:8px;" onclick="conectarWss()">CONECTAR WSS</button>
-      <div class="notice-cyan" id="wssActiveLine">
-        Canal activo: wss://polygon-bor-rpc.publicnode.com (WSS Low-Latency).
-      </div>
-    </div>
+<div class="card">
+<div class="section-title"><span>Q_CRITICAL LIQUIDITY GUARD</span><span class="pill pill-green">DEPTH SAFE</span></div>
+<div class="sub-line">Modulación dinámica de profundidad ejecutable antes de dimensionar posición en Quarter-Kelly.</div>
+<div class="kv-grid">
+<div class="kv-box"><span class="kv-label">POOL DEPTH (Q_AVAIL)</span><span class="kv-val" style="color:var(--cyan);" id="poolDepthVal">$525,320</span></div>
+<div class="kv-box"><span class="kv-label">THRESHOLD (Q_CRITICAL)</span><span class="kv-val" style="color:var(--amber);">$120,000</span></div>
+</div>
+<div class="sim-footer"><span>Margen de liquidez vs Q_critical</span><strong style="color:var(--green);" id="depthMarginVal">4.38x</strong></div>
+</div>
 
-    <!-- STRATEGY MATRIX -->
-    <div class="card">
-      <div class="section-title">
-        <span>STRATEGY MATRIX (W-01 -> W-07)</span>
-        <span class="pill pill-cyan" id="matrixSummaryPill">QUARTER-KELLY: 0.25x · 5 ARMED · 2 STANDBY</span>
-      </div>
-      <div class="sub-line">
-        Los pesos adaptativos oscilan dinámicamente entre estrategias ARMED; estrategias en STANDBY (W-06 y W-07 por defecto) mantienen 0.00% de peso activo.
-      </div>
-      <div class="matrix-meta">
-        <span>ACTIVE WEIGHT: <strong id="activeWeightVal">100.00%</strong></span>
-        <span>AVG 0.25x KELLY: <strong id="avgKellyVal">6.50%</strong></span>
-      </div>
-      <button class="btn btn-ghost" style="margin-top:8px;" onclick="restaurarMatriz()">RESTAURAR MATRIZ</button>
+<div class="card">
+<div class="section-title"><span>WASH-TRADING CLUSTER FILTER</span><span class="pill pill-green">BOSCAR / GRAPH ACTIVE</span></div>
+<div class="sub-line">Detección de ciclos circulares de direcciones, auto-relleno artificial y picos de volumen sin desplazamiento neto de liquidez.</div>
+<div class="kv-grid">
+<div class="kv-box"><span class="kv-label">CLUSTERS</span><span class="kv-val" id="clustersVal">3</span></div>
+<div class="kv-box"><span class="kv-label">SPOOF SCORE</span><span class="kv-val" style="color:var(--cyan);" id="spoofScoreVal">0.06</span></div>
+<div class="kv-box"><span class="kv-label">DROPPED</span><span class="kv-val" style="color:var(--amber);" id="droppedVal">32</span></div>
+<div class="kv-box"><span class="kv-label">ESTADO DE FILTRACIÓN</span><span class="kv-val" style="color:var(--green);">NO CONTAMINATED SIGNALS · PASSED</span></div>
+</div>
+</div>
 
-      <div class="strat-list" id="strategyList"></div>
-    </div>
+<div class="card">
+<div class="section-title"><span>PAPER SIMULATION LOG</span><span class="pill pill-green" id="simPnlPill">SIM PNL: +2.24%</span></div>
+<div class="sim-log-box" id="simLogBox"></div>
+<div class="sim-footer"><span>Modo simulación sin capital real en riesgo</span><button class="btn-sm" onclick="limpiarSimLog()">Limpiar</button></div>
+</div>
+</div>
 
-    <!-- CLOSED TEAM ROSTER & READ / ACK PANEL -->
-    <div class="card">
-      <div class="section-title">
-        <span>CLOSED TEAM ROSTER & READ / ACK PANEL</span>
-        <span class="pill pill-cyan">5 OPERADORES · NON-BLOCKING ACK</span>
-      </div>
-      <div class="sub-line">
-        Acceso segmentado sin fricción: los perfiles READ_ACK registran acuse de revisión con marca de tiempo sin alterar parámetros, pesos Kelly ni Kill Switch.
-      </div>
-      <div class="sub-line" id="ackCounterLine" style="font-weight:700; color:var(--text);">ACUSES REGISTRADOS: 0</div>
-
-      <div id="rosterContainer"></div>
-
-      <div class="member-card" style="margin-top:12px;">
-        <div class="section-title" style="margin-bottom:4px;">REGISTRAR ACUSE DE REVISIÓN (ENVIAR ACK)</div>
-        <label style="font-size:11px; color:var(--muted);">Operador</label>
-        <select id="ackOperatorSelect"></select>
-
-        <label style="font-size:11px; color:var(--muted); display:block; margin-top:8px;">Canal / Foco</label>
-        <select id="ackChannelSelect">
-          <option value="PAPER_CYCLE_CHECK">PAPER_CYCLE_CHECK</option>
-          <option value="LIVE_READINESS_REVIEW">LIVE_READINESS_REVIEW</option>
-          <option value="LIQUIDITY_DEPTH_CHECK">LIQUIDITY_DEPTH_CHECK</option>
-        </select>
-
-        <label style="font-size:11px; color:var(--muted); display:block; margin-top:8px;">Nota de Observación</label>
-        <input type="text" id="ackNoteInput" placeholder="Ej. Latencia estable y pesos ARMED verificados" />
-
-        <button class="btn btn-cyan" style="margin-top:8px;" onclick="enviarAck()">ENVIAR ACK (NO ALTERA NÚCLEO)</button>
-      </div>
-
-      <div class="member-card" style="margin-top:10px;">
-        <div class="section-title">
-          <span>BITÁCORA DE ACUSES DEL EQUIPO (ACK LOG)</span>
-          <span class="pill pill-purple">READ-ONLY ENGINE IMPACT</span>
-        </div>
-        <div id="ackLogList" class="sub-line" style="margin-top:4px;">
-          Aún no se registran acuses en esta sesión. Selecciona un operador y envía un ACK.
-        </div>
-      </div>
-    </div>
-
-    <!-- Q_CRITICAL LIQUIDITY GUARD -->
-    <div class="card">
-      <div class="section-title">
-        <span>Q_CRITICAL LIQUIDITY GUARD</span>
-        <span class="pill pill-green">DEPTH SAFE</span>
-      </div>
-      <div class="sub-line">
-        Modulación dinámica de profundidad ejecutable antes de dimensionar posición en Quarter-Kelly.
-      </div>
-      <div class="kv-grid">
-        <div class="kv-box">
-          <span class="kv-label">POOL DEPTH (Q_AVAIL)</span>
-          <span class="kv-val" style="color:var(--cyan);" id="poolDepthVal">$525,320</span>
-        </div>
-        <div class="kv-box">
-          <span class="kv-label">THRESHOLD (Q_CRITICAL)</span>
-          <span class="kv-val" style="color:var(--amber);">$120,000</span>
-        </div>
-      </div>
-      <div class="sim-footer">
-        <span>Margen de liquidez vs Q_critical</span>
-        <strong style="color:var(--green);" id="depthMarginVal">4.38x</strong>
-      </div>
-    </div>
-
-    <!-- WASH-TRADING CLUSTER FILTER -->
-    <div class="card">
-      <div class="section-title">
-        <span>WASH-TRADING CLUSTER FILTER</span>
-        <span class="pill pill-green">BOSCAR / GRAPH ACTIVE</span>
-      </div>
-      <div class="sub-line">
-        Detección de ciclos circulares de direcciones, auto-relleno artificial y picos de volumen sin desplazamiento neto de liquidez.
-      </div>
-      <div class="kv-grid">
-        <div class="kv-box">
-          <span class="kv-label">CLUSTERS</span>
-          <span class="kv-val" id="clustersVal">3</span>
-        </div>
-        <div class="kv-box">
-          <span class="kv-label">SPOOF SCORE</span>
-          <span class="kv-val" style="color:var(--cyan);" id="spoofScoreVal">0.06</span>
-        </div>
-        <div class="kv-box">
-          <span class="kv-label">DROPPED</span>
-          <span class="kv-val" style="color:var(--amber);" id="droppedVal">32</span>
-        </div>
-        <div class="kv-box">
-          <span class="kv-label">ESTADO DE FILTRACIÓN</span>
-          <span class="kv-val" style="color:var(--green);">NO CONTAMINATED SIGNALS · PASSED</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- PAPER SIMULATION LOG -->
-    <div class="card">
-      <div class="section-title">
-        <span>PAPER SIMULATION LOG</span>
-        <span class="pill pill-green" id="simPnlPill">SIM PNL: +2.24%</span>
-      </div>
-      <div class="sim-log-box" id="simLogBox"></div>
-      <div class="sim-footer">
-        <span>Modo simulación sin capital real en riesgo</span>
-        <button class="btn-sm" onclick="limpiarSimLog()">Limpiar</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let modoActual = 'PAPER';
-    let killed = false;
-    let tickNum = 56;
-    let simPnl = 2.24;
-    let droppedCount = 32;
-    let poolDepth = 525320;
-    let varOscilante = 0.50;
-    let acksCount = 0;
-    const ackHistory = [];
-
-    const initialStrategies = [
-      { id: 'W-01', nombre: 'Spread Mean-Reversion', estado: 'ARMED', baseKelly: 1.45 },
-      { id: 'W-02', nombre: 'Liquidity Shock Arb', estado: 'ARMED', baseKelly: 1.38 },
-      { id: 'W-03', nombre: 'Orderflow Imbalance', estado: 'ARMED', baseKelly: 1.30 },
-      { id: 'W-04', nombre: 'Funding Basis Carry', estado: 'ARMED', baseKelly: 1.22 },
-      { id: 'W-05', nombre: 'Volatility Breakout', estado: 'ARMED', baseKelly: 1.15 },
-      { id: 'W-06', nombre: 'Cross-DEX Latency Snipe', estado: 'STANDBY', baseKelly: 0.00 },
-      { id: 'W-07', nombre: 'Macro Regime Trend', estado: 'STANDBY', baseKelly: 0.00 }
-    ];
-
-    let strategies = JSON.parse(JSON.stringify(initialStrategies));
-
-    const roster = [
-      { nombre: 'Rochin', rol: 'Observador de Red y Latencia', addr: '0x1111000000000000000000000000000000000001', ultimo: 'Sin acuse aún' },
-      { nombre: 'Gavilán', rol: 'Analista de Matriz y Edge', addr: '0x2222000000000000000000000000000000000002', ultimo: 'Sin acuse aún' },
-      { nombre: 'Peraza', rol: 'Vigilancia de Riesgo y Liquidez', addr: '0x3333000000000000000000000000000000000003', ultimo: 'Sin acuse aún' },
-      { nombre: 'Gastélum', rol: 'Auditor de Ejecución y Simulación', addr: '0x4444000000000000000000000000000000000004', ultimo: 'Sin acuse aún' },
-      { nombre: 'Chapo', rol: 'Enlace Operativo y Bitácora', addr: '0x5555000000000000000000000000000000000005', ultimo: 'Sin acuse aún' }
-    ];
-
-    function formatHora() {
-      return new Date().toTimeString().slice(0, 8);
-    }
-
-    function addSimLine(text) {
-      const box = document.getElementById('simLogBox');
-      const div = document.createElement('div');
-      div.className = 'sim-line';
-      div.textContent = text;
-      box.appendChild(div);
-      if (box.children.length > 60) box.removeChild(box.firstChild);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function setModo(nuevoModo) {
-      if (nuevoModo === 'LIVE') {
-        intentarLive();
-        return;
-      }
-      modoActual = 'PAPER';
-      document.getElementById('pillModo').textContent = 'MODE: PAPER';
-      document.getElementById('pillModo').className = 'pill pill-amber';
-      addSimLine(`[${formatHora()}] [PAPER] Modo simulación activo sin capital real en riesgo.`);
-    }
-
-    function intentarLive() {
-      const vaultVal = document.getElementById('vaultInput').value.trim();
-      const cero = /^0x0+$/i.test(vaultVal) || vaultVal === '';
-      if (cero) {
-        modoActual = 'PAPER';
-        document.getElementById('pillModo').textContent = 'MODE: PAPER';
-        document.getElementById('pillModo').className = 'pill pill-amber';
-        document.getElementById('vaultNotice').textContent =
-          'Bóveda en dirección cero (0x0000...0000) — LIVE bloqueado automáticamente. Permanece en PAPER.';
-        addSimLine(`[${formatHora()}] [GUARD] Cambio a LIVE bloqueado: bóveda en 0x0000...0000; se mantiene en PAPER.`);
-      } else {
-        addSimLine(`[${formatHora()}] [GUARD] Validación de bóveda registrada; evaluación de viabilidad en curso.`);
-      }
-    }
-
-    function toggleKill() {
-      killed = !killed;
-      document.getElementById('killedLine').textContent = `KILLED: ${killed ? 'TRUE' : 'FALSE'}`;
-      document.getElementById('btnKill').textContent = killed ? '▶ DESACTIVAR KILL SWITCH' : '⛔ ACTIVAR KILL SWITCH';
-      document.getElementById('killStatusText').textContent = killed
-        ? 'KILL SWITCH ACTIVADO (killed: true) — Ejecución detenida hasta nueva instrucción.'
-        : 'KILL SWITCH DESACTIVADO (killed: false) — Motor habilitado para operar según modo activo.';
-      addSimLine(`[${formatHora()}] [SYSTEM] Kill switch -> ${killed ? 'TRUE' : 'FALSE'}.`);
-    }
-
-    function validarBoveda() {
-      const val = document.getElementById('vaultInput').value.trim();
-      const isZero = /^0x0+$/i.test(val) || val === '';
-      document.getElementById('vaultActiveCode').textContent = isZero ? '0x0000' : val.slice(0, 6) + '...' + val.slice(-4);
-      document.getElementById('vaultPill').textContent = isZero ? 'LOCKED · 0x0000...0000' : 'VERIFIED · GUARD ACTIVE';
-      document.getElementById('vaultNotice').textContent = isZero
-        ? 'Bóveda en dirección cero (0x0000...0000) — LIVE bloqueado automáticamente. Permanece en PAPER.'
-        : 'Dirección de bóveda registrada en modo de observación.';
-      addSimLine(`[${formatHora()}] [VAULT] Validación ejecutada (${isZero ? '0x0000...0000' : 'custom'}).`);
-    }
-
-    function conectarWss() {
-      const url = document.getElementById('wssInput').value.trim() || 'wss://polygon-bor-rpc.publicnode.com';
-      document.getElementById('wssActiveLine').textContent = `Canal activo: ${url} (WSS Low-Latency).`;
-      addSimLine(`[${formatHora()}] [WSS] Endpoint actualizado: ${url}`);
-    }
-
-    function renderStrategies() {
-      const list = document.getElementById('strategyList');
-      const armedItems = strategies.filter(s => s.estado === 'ARMED');
-      const totalBase = armedItems.reduce((acc, s) => acc + s.baseKelly, 0) || 1;
-      const targetAvg = 6.50;
-
-      list.innerHTML = '';
-      strategies.forEach((s, idx) => {
-        const isArmed = s.estado === 'ARMED';
-        const dynamicPeso = isArmed
-          ? ((s.baseKelly / totalBase) * (targetAvg * armedItems.length) * (0.95 + varOscilante * 0.1)).toFixed(2)
-          : '0.00';
-
-        const row = document.createElement('div');
-        row.className = 'strat-item';
-        row.innerHTML = `
-          <div>
-            <div class="strat-name">${s.id} · ${s.nombre}</div>
-            <div class="member-role">Peso adaptativo: ${dynamicPeso}%</div>
-          </div>
-          <div class="strat-right">
-            <span class="state-badge ${isArmed ? 'state-armed' : 'state-standby'}">${s.estado}</span>
-            <button class="btn-sm" onclick="toggleStrategy(${idx})">${isArmed ? 'Pausar' : 'Armar'}</button>
-          </div>
-        `;
-        list.appendChild(row);
-      });
-
-      const armedCount = armedItems.length;
-      const standbyCount = strategies.length - armedCount;
-      document.getElementById('matrixSummaryPill').textContent =
-        `QUARTER-KELLY: 0.25x · ${armedCount} ARMED · ${standbyCount} STANDBY`;
-      document.getElementById('activeWeightVal').textContent = armedCount > 0 ? '100.00%' : '0.00%';
-      document.getElementById('avgKellyVal').textContent = `${targetAvg.toFixed(2)}%`;
-    }
-
-    function toggleStrategy(idx) {
-      strategies[idx].estado = strategies[idx].estado === 'ARMED' ? 'STANDBY' : 'ARMED';
-      renderStrategies();
-      addSimLine(`[${formatHora()}] [MATRIX] ${strategies[idx].id} cambió a ${strategies[idx].estado}.`);
-    }
-
-    function restaurarMatriz() {
-      strategies = JSON.parse(JSON.stringify(initialStrategies));
-      renderStrategies();
-      addSimLine(`[${formatHora()}] [MATRIX] Matriz restaurada a estado base (W-01..W-05 ARMED · W-06..W-07 STANDBY).`);
-    }
-
-    function renderRoster() {
-      const container = document.getElementById('rosterContainer');
-      const select = document.getElementById('ackOperatorSelect');
-      container.innerHTML = '';
-      select.innerHTML = '';
-
-      roster.forEach((m, i) => {
-        const card = document.createElement('div');
-        card.className = 'member-card';
-        card.innerHTML = `
-          <div class="member-head">
-            <span class="member-name">${m.nombre}</span>
-            <span class="pill pill-cyan">READ_ACK</span>
-          </div>
-          <div class="member-role">${m.rol}</div>
-          <div class="addr-mono" style="margin-top:4px;">${m.addr} · ${i + 1}</div>
-          <div class="member-foot">
-            <span>${m.ultimo}</span>
-            <button class="btn-sm" onclick="quickAck('${m.nombre}')">Enviar ACK</button>
-          </div>
-        `;
-        container.appendChild(card);
-
-        const opt = document.createElement('option');
-        opt.value = m.nombre;
-        opt.textContent = `${m.nombre} (READ_ACK)`;
-        select.appendChild(opt);
-      });
-    }
-
-    function quickAck(nombre) {
-      document.getElementById('ackOperatorSelect').value = nombre;
-      enviarAck();
-    }
-
-    function enviarAck() {
-      const op = document.getElementById('ackOperatorSelect').value;
-      const canal = document.getElementById('ackChannelSelect').value;
-      const nota = document.getElementById('ackNoteInput').value.trim() || 'Ciclo verificado sin anomalías';
-      const hora = formatHora();
-
-      acksCount += 1;
-      document.getElementById('ackCounterLine').textContent = `ACUSES REGISTRADOS: ${acksCount}`;
-
-      const member = roster.find(r => r.nombre === op);
-      if (member) {
-        member.ultimo = `ACK · ${canal} (${hora})`;
-      }
-
-      ackHistory.unshift(`${op} · ${canal} [READ_ACK] — ${nota} · ${hora}`);
-      document.getElementById('ackLogList').innerHTML = ackHistory
-        .map(line => `<div style="padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.05);">${line}</div>`)
-        .join('');
-
-      document.getElementById('ackNoteInput').value = '';
-      renderRoster();
-      addSimLine(`[${hora}] [ACK] ${op} registró revisión en ${canal}.`);
-    }
-
-    function limpiarSimLog() {
-      document.getElementById('simLogBox').innerHTML = '';
-    }
-
-    function seedInitialLogs() {
-      addSimLine('[15:06:34] [PAPER] W-02 edge +2.10% · Q_ok · 13.8ms');
-      addSimLine('[15:06:31] [PAPER] W-03 edge +2.60% · Q_ok · 14.4ms');
-      addSimLine('[15:06:28] [PAPER] W-01 edge +1.90% · Q_ok · 12.2ms');
-    }
-
-    setInterval(() => {
-      if (killed) return;
-      tickNum += 1;
-      const lat = (13.0 + Math.random() * 4.5).toFixed(1);
-      document.getElementById('latText').textContent = `${lat} ms`;
-      document.getElementById('wssLatLine').textContent = `LAT: ${lat} ms`;
-      document.getElementById('tickText').textContent = `| TICK #${String(tickNum).padStart(4, '0')}`;
-
-      // Variable adaptativa continua oscilante dentro de márgenes [0.20, 0.80]
-      const delta = (Math.random() - 0.5) * 0.08;
-      varOscilante = Math.max(0.20, Math.min(0.80, Number((varOscilante + delta).toFixed(2))));
-
-      poolDepth = Math.round(520000 + Math.random() * 14000);
-      const margin = (poolDepth / 120000).toFixed(2);
-      document.getElementById('poolDepthVal').textContent = `$${poolDepth.toLocaleString()}`;
-      document.getElementById('depthMarginVal').textContent = `${margin}x`;
-
-      if (Math.random() > 0.65) {
-        droppedCount += 1;
-        document.getElementById('droppedVal').textContent = String(droppedCount);
-      }
-      document.getElementById('spoofScoreVal').textContent = (0.05 + Math.random() * 0.03).toFixed(2);
-
-      simPnl = Number((simPnl + (Math.random() - 0.35) * 0.06).toFixed(2));
-      const sign = simPnl >= 0 ? '+' : '';
-      document.getElementById('simPnlPill').textContent = `SIM PNL: ${sign}${simPnl.toFixed(2)}%`;
-
-      const armed = strategies.filter(s => s.estado === 'ARMED');
-      if (armed.length > 0) {
-        const pick = armed[Math.floor(Math.random() * armed.length)];
-        const edge = (1.4 + Math.random() * 2.2).toFixed(2);
-        addSimLine(`[${formatHora()}] [PAPER] ${pick.id} edge +${edge}% · Q_ok · ${lat}ms`);
-      }
-      renderStrategies();
-    }, 3000);
-
-    renderStrategies();
-    renderRoster();
-    seedInitialLogs();
-  </script>
-</body>
+<script>
+let modoActual='PAPER';let killed=false;let tickNum=56;let simPnl=2.24;let droppedCount=32;let poolDepth=525320;let varOscilante=0.50;let acksCount=0;
+const ACK_API='https://quant-engine-core.onrender.com/api/ack';
+const initialStrategies=[
+{id:'W-01',nombre:'Spread Mean-Reversion',estado:'ARMED',baseKelly:1.45},
+{id:'W-02',nombre:'Liquidity Shock Arb',estado:'ARMED',baseKelly:1.38},
+{id:'W-03',nombre:'Orderflow Imbalance',estado:'ARMED',baseKelly:1.30},
+{id:'W-04',nombre:'Funding Basis Carry',estado:'ARMED',baseKelly:1.22},
+{id:'W-05',nombre:'Volatility Breakout',estado:'ARMED',baseKelly:1.15},
+{id:'W-06',nombre:'Cross-DEX Latency Snipe',estado:'STANDBY',baseKelly:0.00},
+{id:'W-07',nombre:'Macro Regime Trend',estado:'STANDBY',baseKelly:0.00}];
+let strategies=JSON.parse(JSON.stringify(initialStrategies));
+const roster=[
+{nombre:'Rochin',rol:'Observador de Red y Latencia',addr:'0x1111000000000000000000000000000000000001',ultimo:'Sin acuse aún'},
+{nombre:'Gavilán',rol:'Analista de Matriz y Edge',addr:'0x2222000000000000000000000000000000000002',ultimo:'Sin acuse aún'},
+{nombre:'Peraza',rol:'Vigilancia de Riesgo y Liquidez',addr:'0x3333000000000000000000000000000000000003',ultimo:'Sin acuse aún'},
+{nombre:'Gastélum',rol:'Auditor de Ejecución y Simulación',addr:'0x4444000000000000000000000000000000000004',ultimo:'Sin acuse aún'},
+{nombre:'Chapo',rol:'Enlace Operativo y Bitácora',addr:'0x5555000000000000000000000000000000000005',ultimo:'Sin acuse aún'}];
+function formatHora(){return new Date().toTimeString().slice(0,8);}
+function addSimLine(text){const box=document.getElementById('simLogBox');const div=document.createElement('div');div.className='sim-line';div.textContent=text;box.appendChild(div);if(box.children.length>60)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight;}
+function setModo(nuevoModo){if(nuevoModo==='LIVE'){intentarLive();return;}modoActual='PAPER';document.getElementById('pillModo').textContent='MODE: PAPER';document.getElementById('pillModo').className='pill pill-amber';addSimLine('['+formatHora()+'] [PAPER] Modo simulación activo sin capital real en riesgo.');}
+function intentarLive(){const vaultVal=document.getElementById('vaultInput').value.trim();const cero=/^0x0+$/i.test(vaultVal)||vaultVal==='';if(cero){modoActual='PAPER';document.getElementById('pillModo').textContent='MODE: PAPER';document.getElementById('pillModo').className='pill pill-amber';document.getElementById('vaultNotice').textContent='Bóveda en dirección cero (0x0000...0000) — LIVE bloqueado automáticamente. Permanece en PAPER.';addSimLine('['+formatHora()+'] [GUARD] Cambio a LIVE bloqueado: bóveda en 0x0000...0000; se mantiene en PAPER.');}else{addSimLine('['+formatHora()+'] [GUARD] Validación de bóveda registrada; evaluación de viabilidad en curso.');}}
+function toggleKill(){killed=!killed;document.getElementById('killedLine').textContent='KILLED: '+(killed?'TRUE':'FALSE');document.getElementById('btnKill').textContent=killed?'▶ DESACTIVAR KILL SWITCH':'⛔ ACTIVAR KILL SWITCH';document.getElementById('killStatusText').textContent=killed?'KILL SWITCH ACTIVADO (killed: true) — Ejecución detenida hasta nueva instrucción.':'KILL SWITCH DESACTIVADO (killed: false) — Motor habilitado para operar según modo activo.';addSimLine('['+formatHora()+'] [SYSTEM] Kill switch -> '+(killed?'TRUE':'FALSE')+'.');}
+function validarBoveda(){const val=document.getElementById('vaultInput').value.trim();const isZero=/^0x0+$/i.test(val)||val==='';document.getElementById('vaultActiveCode').textContent=isZero?'0x0000':val.slice(0,6)+'...'+val.slice(-4);document.getElementById('vaultPill').textContent=isZero?'LOCKED · 0x0000...0000':'VERIFIED · GUARD ACTIVE';document.getElementById('vaultNotice').textContent=isZero?'Bóveda en dirección cero (0x0000...0000) — LIVE bloqueado automáticamente. Permanece en PAPER.':'Dirección de bóveda registrada en modo de observación.';addSimLine('['+formatHora()+'] [VAULT] Validación ejecutada ('+(isZero?'0x0000...0000':'custom')+').');}
+function conectarWss(){const url=document.getElementById('wssInput').value.trim()||'wss://polygon-bor-rpc.publicnode.com';document.getElementById('wssActiveLine').textContent='Canal activo: '+url+' (WSS Low-Latency).';addSimLine('['+formatHora()+'] [WSS] Endpoint actualizado: '+url);}
+function renderStrategies(){const list=document.getElementById('strategyList');const armedItems=strategies.filter(s=>s.estado==='ARMED');const totalBase=armedItems.reduce((acc,s)=>acc+s.baseKelly,0)||1;const targetAvg=6.50;list.innerHTML='';strategies.forEach((s,idx)=>{const isArmed=s.estado==='ARMED';const dynamicPeso=isArmed?((s.baseKelly/totalBase)*(targetAvg*armedItems.length)*(0.95+varOscilante*0.1)).toFixed(2):'0.00';const row=document.createElement('div');row.className='strat-item';row.innerHTML='<div><div class="strat-name">'+s.id+' · '+s.nombre+'</div><div class="member-role">Peso adaptativo: '+dynamicPeso+'%</div></div><div class="strat-right"><span class="state-badge '+(isArmed?'state-armed':'state-standby')+'">'+s.estado+'</span><button class="btn-sm" onclick="toggleStrategy('+idx+')">'+(isArmed?'Pausar':'Armar')+'</button></div>';list.appendChild(row);});const armedCount=armedItems.length;const standbyCount=strategies.length-armedCount;document.getElementById('matrixSummaryPill').textContent='QUARTER-KELLY: 0.25x · '+armedCount+' ARMED · '+standbyCount+' STANDBY';document.getElementById('activeWeightVal').textContent=armedCount>0?'100.00%':'0.00%';document.getElementById('avgKellyVal').textContent=targetAvg.toFixed(2)+'%';}
+function toggleStrategy(idx){strategies[idx].estado=strategies[idx].estado==='ARMED'?'STANDBY':'ARMED';renderStrategies();addSimLine('['+formatHora()+'] [MATRIX] '+strategies[idx].id+' cambió a '+strategies[idx].estado+'.');}
+function restaurarMatriz(){strategies=JSON.parse(JSON.stringify(initialStrategies));renderStrategies();addSimLine('['+formatHora()+'] [MATRIX] Matriz restaurada a estado base (W-01..W-05 ARMED · W-06..W-07 STANDBY).');}
+function renderRoster(){const container=document.getElementById('rosterContainer');const select=document.getElementById('ackOperatorSelect');const prev=select.value;container.innerHTML='';select.innerHTML='';roster.forEach((m,i)=>{const card=document.createElement('div');card.className='member-card';card.innerHTML='<div class="member-head"><span class="member-name">'+m.nombre+'</span><span class="pill pill-cyan">READ_ACK</span></div><div class="member-role">'+m.rol+'</div><div class="addr-mono" style="margin-top:4px;">'+m.addr+' · '+(i+1)+'</div><div class="member-foot"><span>'+m.ultimo+'</span><button class="btn-sm" onclick="quickAck(\''+m.nombre+'\')">Enviar ACK</button></div>';container.appendChild(card);const opt=document.createElement('option');opt.value=m.nombre;opt.textContent=m.nombre+' (READ_ACK)';select.appendChild(opt);});if(prev)select.value=prev;}
+function quickAck(nombre){document.getElementById('ackOperatorSelect').value=nombre;enviarAck();}
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+async function cargarAcks(){try{const r=await fetch(ACK_API+'?limit=100');const data=await r.json();if(!data.ok)return;acksCount=data.total;document.getElementById('ackCounterLine').textContent='ACUSES REGISTRADOS: '+acksCount;const box=document.getElementById('ackLogList');if(!data.acks.length){box.innerHTML='Aún no se registran acuses. Selecciona un operador y envía un ACK.';return;}box.innerHTML=data.acks.map(a=>{const hora=new Date(a.creado_en).toLocaleTimeString('es-MX',{hour12:false});return '<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);">'+esc(a.operador)+' · '+esc(a.canal)+' [READ_ACK] — '+esc(a.nota)+' · '+hora+'</div>';}).join('');const vistos={};data.acks.forEach(a=>{if(vistos[a.operador])return;vistos[a.operador]=true;const m=roster.find(x=>x.nombre===a.operador);if(m){const hora=new Date(a.creado_en).toLocaleTimeString('es-MX',{hour12:false});m.ultimo='ACK · '+a.canal+' ('+hora+')';}});renderRoster();}catch(e){console.warn('ACK sync:',e);}}
+async function enviarAck(){const op=document.getElementById('ackOperatorSelect').value;const canal=document.getElementById('ackChannelSelect').value;const nota=document.getElementById('ackNoteInput').value.trim()||'Ciclo verificado sin anomalías';try{const r=await fetch(ACK_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operador:op,canal:canal,nota:nota})});const data=await r.json();if(!data.ok)throw new Error('ACK rechazado');document.getElementById('ackNoteInput').value='';addSimLine('['+formatHora()+'] [ACK] '+op+' registró revisión en '+canal+'.');await cargarAcks();}catch(e){addSimLine('['+formatHora()+'] [ACK] Error de conexión con el servidor. Reintenta.');}}
+function limpiarSimLog(){document.getElementById('simLogBox').innerHTML='';}
+function seedInitialLogs(){addSimLine('[15:06:34] [PAPER] W-02 edge +2.10% · Q_ok · 13.8ms');addSimLine('[15:06:31] [PAPER] W-03 edge +2.60% · Q_ok · 14.4ms');addSimLine('[15:06:28] [PAPER] W-01 edge +1.90% · Q_ok · 12.2ms');}
+setInterval(()=>{if(killed)return;tickNum+=1;const lat=(13.0+Math.random()*4.5).toFixed(1);document.getElementById('latText').textContent=lat+' ms';document.getElementById('wssLatLine').textContent='LAT: '+lat+' ms';document.getElementById('tickText').textContent='| TICK #'+String(tickNum).padStart(4,'0');const delta=(Math.random()-0.5)*0.08;varOscilante=Math.max(0.20,Math.min(0.80,Number((varOscilante+delta).toFixed(2))));poolDepth=Math.round(520000+Math.random()*14000);const margin=(poolDepth/120000).toFixed(2);document.getElementById('poolDepthVal').textContent='$'+poolDepth.toLocaleString();document.getElementById('depthMarginVal').textContent=margin+'x';if(Math.random()>0.65){droppedCount+=1;document.getElementById('droppedVal').textContent=String(droppedCount);}document.getElementById('spoofScoreVal').textContent=(0.05+Math.random()*0.03).toFixed(2);simPnl=Number((simPnl+(Math.random()-0.35)*0.06).toFixed(2));const sign=simPnl>=0?'+':'';document.getElementById('simPnlPill').textContent='SIM PNL: '+sign+simPnl.toFixed(2)+'%';const armed=strategies.filter(s=>s.estado==='ARMED');if(armed.length>0){const pick=armed[Math.floor(Math.random()*armed.length)];const edge=(1.4+Math.random()*2.2).toFixed(2);addSimLine('['+formatHora()+'] [PAPER] '+pick.id+' edge +'+edge+'% · Q_ok · '+lat+'ms');}renderStrategies();},3000);
+renderStrategies();renderRoster();seedInitialLogs();cargarAcks();setInterval(cargarAcks,5000);
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>
